@@ -1,5 +1,6 @@
 package com.localys.marketplace.config;
 
+import com.localys.marketplace.exceptions.AccountException;
 import com.localys.marketplace.service.CustomUserDetailsService;
 import com.localys.marketplace.service.KeycloakPrincipalService;
 import jakarta.servlet.FilterChain;
@@ -58,7 +59,21 @@ public class JwtFilter extends OncePerRequestFilter {
         }
 
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails = resolveUserDetails(token);
+            UserDetails userDetails;
+            try {
+                userDetails = resolveUserDetails(token);
+            } catch (AccountException ex) {
+                if ("/api/contact".equals(path)) {
+                    // A suspended user must still be able to contest it: continue as a visitor.
+                    filterChain.doFilter(request, response);
+                    return;
+                }
+                // Tell the app why, so it can sign the user out and explain instead of looping on 401s.
+                response.setStatus(ex.getStatus().value());
+                response.setContentType("application/json");
+                response.getWriter().write("{\"code\":\"" + ex.getCode() + "\",\"message\":\"" + ex.getMessage() + "\"}");
+                return;
+            }
             if (userDetails != null) {
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(
@@ -78,6 +93,8 @@ public class JwtFilter extends OncePerRequestFilter {
     private UserDetails resolveUserDetails(String token) {
         try {
             return keycloakPrincipalService.authenticate(token);
+        } catch (AccountException ex) {
+            throw ex;
         } catch (RuntimeException ex) {
             return null;
         }

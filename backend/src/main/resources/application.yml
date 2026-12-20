@@ -28,11 +28,21 @@ spring:
         # Loads lazy collections (images, categories, sellers) in batches instead of one query per row.
         default_batch_fetch_size: 50
 
+server:
+  # Behind nginx: take the client address and scheme from X-Forwarded-For / X-Forwarded-Proto,
+  # trusting only proxies on private networks (Tomcat RemoteIpValve). Used by the rate limits.
+  forward-headers-strategy: ${SERVER_FORWARD_HEADERS_STRATEGY:native}
+
 logging:
   level:
     sql: trace
 
 app:
+  rate-limit:
+    enabled: ${APP_RATE_LIMIT_ENABLED:true}
+  contact:
+    # Where contact form messages go; empty sends them to every admin account.
+    to: ${APP_CONTACT_TO:}
   locale:
     default: ${APP_DEFAULT_LOCALE:en}
   keycloak:

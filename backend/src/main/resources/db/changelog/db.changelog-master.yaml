@@ -519,3 +519,25 @@ databaseChangeLog:
             splitStatements: true
             stripComments: false
             endDelimiter: ;
+
+  - changeSet:
+      id: 046-account-deletion-and-suspension
+      author: claude
+      changes:
+        - sqlFile:
+            path: db/migration/V46__account_deletion_and_suspension.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 047-contact-messages
+      author: claude
+      changes:
+        - sqlFile:
+            path: db/migration/V47__contact_messages.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;

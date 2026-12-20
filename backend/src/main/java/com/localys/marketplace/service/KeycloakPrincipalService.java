@@ -1,5 +1,6 @@
 package com.localys.marketplace.service;
 
+import com.localys.marketplace.exceptions.AccountException;
 import com.localys.marketplace.model.CustomUserDetails;
 import com.localys.marketplace.model.UserEntity;
 import com.localys.marketplace.model.enums.USER_ROLE;
@@ -50,6 +51,15 @@ public class KeycloakPrincipalService {
                 .or(() -> userRepository.findByUsername(username))
                 .orElseGet(UserEntity::new);
 
+        // Checked before anything is synced: a suspended or closed account must not come back to life
+        // with a token issued before the change.
+        if (user.isDeleted()) {
+            throw AccountException.deleted();
+        }
+        if (user.isSuspended()) {
+            throw AccountException.suspended();
+        }
+
         if (user.getKeycloakId() == null || user.getKeycloakId().isBlank() || user.getKeycloakId().startsWith("local_")) {
             user.setKeycloakId(subject);
         }
@@ -72,7 +82,6 @@ public class KeycloakPrincipalService {
         if (user.getPassword() == null || user.getPassword().isBlank()) {
             user.setPassword("{keycloak}");
         }
-        user.setEnabled(true);
         user.setRole(resolveDisplayRole(authorities));
         UserEntity saved = userRepository.save(user);
         if (isNew) {

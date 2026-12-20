@@ -94,4 +94,14 @@ export class UserService {
   deleteAddress(id: number): Observable<void> {
     return this.http.delete<void>(`${environment.apiUrl}/users/me/addresses/${id}`);
   }
+
+  /** A JSON file with all the data the platform holds about the user. */
+  exportData(): Observable<Blob> {
+    return this.http.get(`${environment.apiUrl}/users/me/export`, { responseType: 'blob' });
+  }
+
+  /** Closes the account for good. Refused with ACCOUNT_HAS_OPEN_TRANSACTIONS while a sale is in progress. */
+  deleteAccount(): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/users/me`);
+  }
 }

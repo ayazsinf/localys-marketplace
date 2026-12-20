@@ -7,6 +7,9 @@ import com.localys.marketplace.model.enums.AddressType;
 import com.localys.marketplace.model.enums.EmailCategory;
 import com.localys.marketplace.repository.AddressRepository;
 import com.localys.marketplace.repository.UserRepository;
+import com.localys.marketplace.service.AccountService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,10 +38,12 @@ public class UserController {
 
     private final UserRepository userRepository;
     private final AddressRepository addressRepository;
+    private final AccountService accountService;
 
-    public UserController(UserRepository userRepository, AddressRepository addressRepository) {
+    public UserController(UserRepository userRepository, AddressRepository addressRepository, AccountService accountService) {
         this.userRepository = userRepository;
         this.addressRepository = addressRepository;
+        this.accountService = accountService;
     }
 
     @GetMapping("/me")
@@ -89,6 +94,27 @@ public class UserController {
 
         UserEntity saved = userRepository.save(user);
         return ResponseEntity.ok(UserProfileResponse.from(saved));
+    }
+
+    /** A JSON file with everything the platform holds about the user (GDPR access and portability). */
+    @GetMapping(value = "/me/export", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> exportData(@AuthenticationPrincipal CustomUserDetails principal) {
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"localys-my-data.json\"")
+                .body(accountService.exportData(principal.getUserId()));
+    }
+
+    /** Closes the account for good: listings go offline, personal data is erased, the login is removed. */
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteAccount(@AuthenticationPrincipal CustomUserDetails principal) {
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+        accountService.deleteAccount(principal.getUserId());
+        return ResponseEntity.noContent().build();
     }
 
     /** Turns vacation mode on (with an optional message for buyers) or off. */

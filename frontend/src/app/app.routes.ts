@@ -18,6 +18,9 @@ import {AdminListingsComponent} from "./pages/admin-listings/admin-listings.comp
 import {AdminReportsComponent} from "./pages/admin-reports/admin-reports.component";
 import {AdminDisputesComponent} from "./pages/admin-disputes/admin-disputes.component";
 import {AdminBannersComponent} from "./pages/admin-banners/admin-banners.component";
+import {AdminUsersComponent} from "./pages/admin-users/admin-users.component";
+import {AccountStatusComponent} from "./pages/account-status/account-status.component";
+import {LegalComponent} from "./pages/legal/legal.component";
 import {WalletComponent} from "./pages/wallet/wallet.component";
 import {ShippingLabelComponent} from "./pages/shipping-label/shipping-label.component";
 import {SavedSearchesComponent} from "./pages/saved-searches/saved-searches.component";
@@ -42,6 +45,9 @@ export const routes: Routes = [
   { path: 'admin/reports', component: AdminReportsComponent, canActivate: [authGuard] },
   { path: 'admin/disputes', component: AdminDisputesComponent, canActivate: [authGuard] },
   { path: 'admin/banners', component: AdminBannersComponent, canActivate: [authGuard] },
+  { path: 'admin/users', component: AdminUsersComponent, canActivate: [authGuard] },
+  { path: 'account-status', component: AccountStatusComponent },
+  { path: 'legal/:page', component: LegalComponent },
   { path: 'wallet', component: WalletComponent, canActivate: [authGuard] },
   { path: 'cart', component: CartComponent, canActivate: [authGuard] },
   { path: 'orders', component: OrdersComponent, canActivate: [authGuard] },

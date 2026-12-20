@@ -370,3 +370,62 @@
     gap: 2px;
   }
 }
+
+.btn-danger {
+  border: 1px solid #b42318;
+  background: #ffffff;
+  color: #b42318;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #b42318;
+  color: #ffffff;
+}
+
+.btn-danger:disabled,
+.btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.status-error {
+  color: #b42318;
+  margin: 10px 0 0;
+}
+
+.delete-confirm {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #fecdca;
+  border-radius: 12px;
+  background: #fffbfa;
+
+  ul {
+    margin: 10px 0 14px;
+    padding-left: 20px;
+    color: #475569;
+    line-height: 1.6;
+  }
+
+  label {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    color: #475569;
+  }
+
+  input {
+    max-width: 240px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
+  .form-actions {
+    margin-top: 14px;
+  }
+}

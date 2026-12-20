@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { AuthService } from '../../service/auth.service';
 import { EMAIL_CATEGORIES, EmailCategory, EmailPreferences, UserProfile, UserService } from '../../service/user.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -30,6 +32,13 @@ export class ProfileComponent implements OnInit {
   vacationMessage = '';
   isSavingVacation = false;
   vacationSaved = false;
+  readonly deleteWord = 'DELETE';
+  isExporting = false;
+  exportError = '';
+  confirmingDelete = false;
+  deleteConfirmation = '';
+  isDeleting = false;
+  deleteError = '';
 
   profile: UserProfile | null = null;
   isEditingAll = false;
@@ -69,7 +78,8 @@ export class ProfileComponent implements OnInit {
     public authService: AuthService,
     private userService: UserService,
     private translateService: TranslateService,
-    private blockService: BlockService
+    private blockService: BlockService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -346,6 +356,57 @@ export class ProfileComponent implements OnInit {
       },
       error: () => {
         this.isSavingVacation = false;
+      }
+    });
+  }
+
+  exportData(): void {
+    if (this.isExporting) {
+      return;
+    }
+    this.isExporting = true;
+    this.exportError = '';
+    this.userService.exportData().subscribe({
+      next: blob => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'localys-my-data.json';
+        link.click();
+        URL.revokeObjectURL(url);
+        this.isExporting = false;
+      },
+      error: () => {
+        this.exportError = 'ACCOUNT_PRIVACY.EXPORT_ERROR';
+        this.isExporting = false;
+      }
+    });
+  }
+
+  cancelDelete(): void {
+    this.confirmingDelete = false;
+    this.deleteConfirmation = '';
+    this.deleteError = '';
+  }
+
+  deleteAccount(): void {
+    if (this.isDeleting || this.deleteConfirmation.trim().toUpperCase() !== this.deleteWord) {
+      return;
+    }
+    this.isDeleting = true;
+    this.deleteError = '';
+    this.userService.deleteAccount().subscribe({
+      next: () => {
+        this.isDeleting = false;
+        this.authService.logout();
+        void this.router.navigate(['/account-status'], { queryParams: { state: 'closed' } });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isDeleting = false;
+        const code = (err.error as { code?: string } | null)?.code;
+        this.deleteError = code === 'ACCOUNT_HAS_OPEN_TRANSACTIONS'
+          ? 'ACCOUNT_PRIVACY.DELETE_BLOCKED'
+          : 'ACCOUNT_PRIVACY.DELETE_ERROR';
       }
     });
   }

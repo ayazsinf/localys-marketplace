@@ -72,6 +72,30 @@ public class UserEntity extends AuditableEntity {
     @Column(name = "vacation_message", length = 300)
     private String vacationMessage;
 
+    /** The user closed their account; the row is kept anonymised for orders, reviews and messages. */
+    @Column(name = "deleted_at")
+    private java.time.OffsetDateTime deletedAt;
+
+    /** An admin suspended the account: the user cannot sign in and their listings are hidden. */
+    @Column(name = "suspended_at")
+    private java.time.OffsetDateTime suspendedAt;
+
+    @Column(name = "suspension_reason", length = 500)
+    private String suspensionReason;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "suspended_by")
+    @JsonIgnore
+    private UserEntity suspendedBy;
+
+    public boolean isDeleted() {
+        return deletedAt != null;
+    }
+
+    public boolean isSuspended() {
+        return suspendedAt != null;
+    }
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)
     private USER_ROLE role;

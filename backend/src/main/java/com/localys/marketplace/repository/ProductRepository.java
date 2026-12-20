@@ -42,6 +42,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
               and p.removedAt is null
               and p.expiresAt > :now
               and p.moderationStatus = :moderationStatus
+              and p.vendor.user.suspendedAt is null
             """)
     Optional<Product> findPublicById(
             @Param("id") Long id,

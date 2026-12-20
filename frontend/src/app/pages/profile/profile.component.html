@@ -302,6 +302,46 @@
       </ul>
     </div>
 
+    <div class="account-card privacy-card">
+      <h2>{{ 'ACCOUNT_PRIVACY.TITLE' | translate }}</h2>
+      <p class="muted">
+        {{ 'ACCOUNT_PRIVACY.HINT' | translate }}
+        <a routerLink="/legal/privacy">{{ 'LEGAL.PRIVACY_TITLE' | translate }}</a>
+      </p>
+      <div class="card-actions">
+        <button type="button" class="btn-ghost" [disabled]="isExporting" (click)="exportData()">
+          {{ (isExporting ? 'ACCOUNT_PRIVACY.EXPORTING' : 'ACCOUNT_PRIVACY.EXPORT') | translate }}
+        </button>
+        <button type="button" class="btn-danger" *ngIf="!confirmingDelete" (click)="confirmingDelete = true; deleteError = ''">
+          {{ 'ACCOUNT_PRIVACY.DELETE' | translate }}
+        </button>
+      </div>
+      <p class="status-error" *ngIf="exportError">{{ exportError | translate }}</p>
+
+      <div class="delete-confirm" *ngIf="confirmingDelete">
+        <strong>{{ 'ACCOUNT_PRIVACY.DELETE_CONFIRM_TITLE' | translate }}</strong>
+        <ul>
+          <li>{{ 'ACCOUNT_PRIVACY.DELETE_EFFECT_LISTINGS' | translate }}</li>
+          <li>{{ 'ACCOUNT_PRIVACY.DELETE_EFFECT_DATA' | translate }}</li>
+          <li>{{ 'ACCOUNT_PRIVACY.DELETE_EFFECT_KEPT' | translate }}</li>
+          <li>{{ 'ACCOUNT_PRIVACY.DELETE_EFFECT_FINAL' | translate }}</li>
+        </ul>
+        <label>
+          {{ 'ACCOUNT_PRIVACY.DELETE_TYPE' | translate: { word: deleteWord } }}
+          <input type="text" [(ngModel)]="deleteConfirmation" autocomplete="off">
+        </label>
+        <p class="status-error" *ngIf="deleteError">{{ deleteError | translate }}</p>
+        <div class="form-actions">
+          <button type="button" class="btn-ghost" (click)="cancelDelete()">{{ 'PROFILE.ACTION_CANCEL' | translate }}</button>
+          <button type="button" class="btn-danger"
+                  [disabled]="isDeleting || deleteConfirmation.trim().toUpperCase() !== deleteWord"
+                  (click)="deleteAccount()">
+            {{ 'ACCOUNT_PRIVACY.DELETE_FINAL' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div class="account-card">
       <h2>{{ 'PROFILE.SECTION_ACTIVITY' | translate }}</h2>
       <div class="info-grid">

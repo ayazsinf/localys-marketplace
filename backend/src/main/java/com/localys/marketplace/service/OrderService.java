@@ -179,6 +179,9 @@ public class OrderService {
                     && userId.equals(product.getVendor().getUser().getId())) {
                 throw new IllegalArgumentException("Cannot buy own product");
             }
+            if (product.isSellerSuspended()) {
+                throw new IllegalArgumentException("Product not found");
+            }
             if (product.isSellerAway()) {
                 throw new IllegalArgumentException("Seller is away");
             }

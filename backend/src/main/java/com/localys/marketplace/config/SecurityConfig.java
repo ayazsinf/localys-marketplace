@@ -1,5 +1,6 @@
 package com.localys.marketplace.config;
 
+import com.localys.marketplace.service.RateLimitService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -21,9 +22,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
   private final JwtFilter jwtFilter;
+  private final RateLimitService rateLimitService;
 
-  public SecurityConfig(JwtFilter jwtFilter) {
+  public SecurityConfig(JwtFilter jwtFilter, RateLimitService rateLimitService) {
     this.jwtFilter = jwtFilter;
+    this.rateLimitService = rateLimitService;
   }
 
   @Bean
@@ -47,13 +50,16 @@ public class SecurityConfig {
               .requestMatchers("/api/categories/**").permitAll()
               .requestMatchers("/api/products/**").permitAll()
               .requestMatchers(HttpMethod.GET, "/api/banners").permitAll()
+              .requestMatchers(HttpMethod.POST, "/api/contact").permitAll()
               .requestMatchers(HttpMethod.GET, "/api/users/*/reviews", "/api/users/*/public").permitAll()
               .requestMatchers("/api/admin/**").hasRole("ADMIN")
               .requestMatchers("/api/vendor/**").hasRole("USER")
               .requestMatchers("/api/**").authenticated()
               .anyRequest().authenticated()
             )
-            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+            // Not a bean: Spring Boot would also register it as a plain servlet filter, ahead of the JWT check.
+            .addFilterAfter(new RateLimitFilter(rateLimitService), JwtFilter.class);
 
     return http.build();
   }

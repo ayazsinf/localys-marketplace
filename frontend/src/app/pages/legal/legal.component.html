@@ -1,0 +1,24 @@
+<section class="legal-page" *ngIf="page$ | async as page">
+  <nav class="legal-tabs">
+    <a routerLink="/legal/terms" routerLinkActive="active">{{ 'LEGAL.TERMS_TITLE' | translate }}</a>
+    <a routerLink="/legal/privacy" routerLinkActive="active">{{ 'LEGAL.PRIVACY_TITLE' | translate }}</a>
+    <a routerLink="/legal/legal-notice" routerLinkActive="active">{{ 'LEGAL.NOTICE_TITLE' | translate }}</a>
+  </nav>
+
+  <header>
+    <h1>{{ ('LEGAL.' + page.key + '_TITLE') | translate }}</h1>
+    <p class="updated">{{ 'LEGAL.LAST_UPDATED' | translate: { date: (info.updated | date:'longDate') } }}</p>
+    <p class="intro">{{ ('LEGAL.' + page.key + '.INTRO') | translate: info }}</p>
+  </header>
+
+  <ol class="toc">
+    <li *ngFor="let section of page.sections">
+      <a [routerLink]="[]" [fragment]="anchor(section)">{{ ('LEGAL.' + page.key + '.' + section + '_TITLE') | translate }}</a>
+    </li>
+  </ol>
+
+  <article *ngFor="let section of page.sections; let i = index" [id]="anchor(section)">
+    <h2>{{ i + 1 }}. {{ ('LEGAL.' + page.key + '.' + section + '_TITLE') | translate }}</h2>
+    <p>{{ ('LEGAL.' + page.key + '.' + section + '_BODY') | translate: info }}</p>
+  </article>
+</section>

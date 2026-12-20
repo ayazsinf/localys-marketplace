@@ -20,6 +20,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
+    @ExceptionHandler(AccountException.class)
+    public ResponseEntity<ApiError> handleAccount(AccountException ex) {
+        return ResponseEntity.status(ex.getStatus()).body(new ApiError(ex.getCode(), ex.getMessage()));
+    }
+
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiError> handleBadCredentials(BadCredentialsException ex) {
         ApiError error = new ApiError("BAD_CREDENTIALS", "Invalid credentials.");
@@ -100,6 +105,14 @@ public class GlobalExceptionHandler {
         if (message.contains("renewed recently") || message.contains("only online listings can be renewed")) {
             ApiError error = new ApiError("RENEW_NOT_ALLOWED", "A listing can be renewed once a week while it is online.");
             return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+        }
+        if (message.equals("invalid contact message")) {
+            ApiError error = new ApiError("INVALID_CONTACT", "Check your name, email, subject and message.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        }
+        if (message.equals("too many messages")) {
+            ApiError error = new ApiError("RATE_LIMITED", "Too many requests. Please try again later.");
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(error);
         }
         if (message.equals("user is blocked")) {
             ApiError error = new ApiError("USER_BLOCKED", "You cannot contact this user.");

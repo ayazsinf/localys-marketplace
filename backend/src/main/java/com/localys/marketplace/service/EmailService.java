@@ -40,6 +40,30 @@ public class EmailService {
         sendEmail(user.getEmail(), subject, body);
     }
 
+    /** Sent whatever the user's preferences: it is about the account itself. */
+    public void sendAccountSuspendedEmail(UserEntity user, String reason) {
+        if (user == null) {
+            return;
+        }
+        String subject = localizationService.message("email.account.suspended.subject");
+        String body = localizationService.message("email.account.suspended.body", safeName(user), reason);
+        sendEmail(user.getEmail(), subject, body);
+    }
+
+    /** Takes the address and name captured before the account was anonymised. */
+    public void sendAccountClosedEmail(String email, String name) {
+        String subject = localizationService.message("email.account.closed.subject");
+        String body = localizationService.message("email.account.closed.body", name == null || name.isBlank() ? "" : name);
+        sendEmail(email, subject, body);
+    }
+
+    /** A contact form message forwarded to the team. */
+    public void sendContactEmail(String to, String name, String email, String account, String subject, String message) {
+        String mailSubject = localizationService.message("email.contact.subject", subject);
+        String body = localizationService.message("email.contact.body", name, email, account, subject, message);
+        sendEmail(to, mailSubject, body);
+    }
+
     public void sendProductCreatedEmail(UserEntity user, Product product) {
         if (user == null || product == null || !user.wantsEmail(EmailCategory.LISTINGS)) {
             return;

@@ -37,6 +37,11 @@ import { SavedSearchesComponent } from './pages/saved-searches/saved-searches.co
 import { AuthDialogComponent } from './components/auth-dialog/auth-dialog.component';
 import { HomeCarouselComponent } from './components/home-carousel/home-carousel.component';
 import { AdminBannersComponent } from './pages/admin-banners/admin-banners.component';
+import { AdminUsersComponent } from './pages/admin-users/admin-users.component';
+import { AccountStatusComponent } from './pages/account-status/account-status.component';
+import { LegalComponent } from './pages/legal/legal.component';
+import { SiteFooterComponent } from './components/site-footer/site-footer.component';
+import { CookieBannerComponent } from './components/cookie-banner/cookie-banner.component';
 
 @NgModule({
   declarations: [
@@ -63,6 +68,11 @@ import { AdminBannersComponent } from './pages/admin-banners/admin-banners.compo
     AdminReportsComponent,
     AdminDisputesComponent,
     AdminBannersComponent,
+    AdminUsersComponent,
+    AccountStatusComponent,
+    LegalComponent,
+    SiteFooterComponent,
+    CookieBannerComponent,
     WalletComponent,
     ShippingLabelComponent,
     SavedSearchesComponent,
@@ -85,6 +95,8 @@ import { AdminBannersComponent } from './pages/admin-banners/admin-banners.compo
   ],
   exports: [
     NavbarComponent,
+    SiteFooterComponent,
+    CookieBannerComponent,
     SidebarComponent,
     ProductCardComponent,
     HomeComponent,

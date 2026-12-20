@@ -14,6 +14,8 @@ import { LoadingService } from './service/loading.service';
       <div class="spinner" role="status" [attr.aria-label]="'COMMON.LOADING' | translate"></div>
     </div>
     <router-outlet></router-outlet>
+    <app-site-footer></app-site-footer>
+    <app-cookie-banner></app-cookie-banner>
   `,
   styles: [`
     .global-loader {

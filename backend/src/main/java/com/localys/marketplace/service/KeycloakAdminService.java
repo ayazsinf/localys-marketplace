@@ -55,6 +55,40 @@ public class KeycloakAdminService {
         }
     }
 
+    /** Removes the login. A user Keycloak no longer knows counts as done. */
+    public void deleteUser(String keycloakUserId) {
+        try {
+            restClient.delete()
+                    .uri("/admin/realms/{realm}/users/{id}", properties.realmName(), keycloakUserId)
+                    .header(HttpHeaders.AUTHORIZATION, bearer(adminAccessToken()))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientResponseException ex) {
+            if (ex.getStatusCode() != HttpStatus.NOT_FOUND) {
+                throw ex;
+            }
+        }
+    }
+
+    /** Allows or refuses new sign-ins; also ends the user's Keycloak sessions when disabling. */
+    public void setUserEnabled(String keycloakUserId, boolean enabled) {
+        String accessToken = adminAccessToken();
+        restClient.put()
+                .uri("/admin/realms/{realm}/users/{id}", properties.realmName(), keycloakUserId)
+                .header(HttpHeaders.AUTHORIZATION, bearer(accessToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("enabled", enabled))
+                .retrieve()
+                .toBodilessEntity();
+        if (!enabled) {
+            restClient.post()
+                    .uri("/admin/realms/{realm}/users/{id}/logout", properties.realmName(), keycloakUserId)
+                    .header(HttpHeaders.AUTHORIZATION, bearer(accessToken))
+                    .retrieve()
+                    .toBodilessEntity();
+        }
+    }
+
     private Map<String, Object> userPayload(RegisterUserRequest request) {
         return Map.of(
                 "username", request.username(),

@@ -129,6 +129,11 @@ public class Product extends AuditableEntity {
         return boostedUntil != null && boostedUntil.isAfter(OffsetDateTime.now());
     }
 
+    /** An admin suspended the seller: the listing must not be shown or sold. */
+    public boolean isSellerSuspended() {
+        return vendor != null && vendor.getUser() != null && vendor.getUser().isSuspended();
+    }
+
     /** The seller turned on vacation mode. */
     public boolean isSellerAway() {
         return vendor != null && vendor.getUser() != null && vendor.getUser().isVacationMode();

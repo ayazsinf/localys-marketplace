@@ -1,0 +1,11 @@
+<section class="account-status" *ngIf="state$ | async as state">
+  <span class="material-icons icon" [class.warn]="state === 'suspended'">
+    {{ state === 'suspended' ? 'block' : 'check_circle' }}
+  </span>
+  <h1>{{ ('ACCOUNT_STATUS.' + (state | uppercase) + '_TITLE') | translate }}</h1>
+  <p>{{ ('ACCOUNT_STATUS.' + (state | uppercase) + '_BODY') | translate }}</p>
+  <div class="actions">
+    <a routerLink="/contact" *ngIf="state === 'suspended'" class="secondary">{{ 'ACCOUNT_STATUS.CONTACT' | translate }}</a>
+    <a routerLink="/" class="primary">{{ 'ACCOUNT_STATUS.HOME' | translate }}</a>
+  </div>
+</section>

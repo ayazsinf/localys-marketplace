@@ -39,24 +39,42 @@
 
         <div class="contact-form">
           <h2>{{ 'CONTACT.MESSAGE_TITLE' | translate }}</h2>
-          <form>
+          <p class="form-success" *ngIf="sent" role="status">{{ 'CONTACT.SENT' | translate }}</p>
+          <form (ngSubmit)="send()" *ngIf="!sent">
             <div class="form-group">
-              <input type="text" [placeholder]="'CONTACT.NAME_PLACEHOLDER' | translate" class="form-control">
+              <input type="text" name="name" maxlength="100" required [(ngModel)]="form.name"
+                     [placeholder]="'CONTACT.NAME_PLACEHOLDER' | translate" class="form-control">
             </div>
 
             <div class="form-group">
-              <input type="email" [placeholder]="'CONTACT.EMAIL_PLACEHOLDER' | translate" class="form-control">
+              <input type="email" name="email" maxlength="254" required [(ngModel)]="form.email"
+                     [placeholder]="'CONTACT.EMAIL_PLACEHOLDER' | translate" class="form-control">
             </div>
 
             <div class="form-group">
-              <input type="text" [placeholder]="'CONTACT.SUBJECT_PLACEHOLDER' | translate" class="form-control">
+              <input type="text" name="subject" maxlength="150" required [(ngModel)]="form.subject"
+                     [placeholder]="'CONTACT.SUBJECT_PLACEHOLDER' | translate" class="form-control">
             </div>
 
             <div class="form-group">
-              <textarea [placeholder]="'CONTACT.MESSAGE_PLACEHOLDER' | translate" rows="6" class="form-control"></textarea>
+              <textarea name="message" rows="6" maxlength="5000" required [(ngModel)]="form.message"
+                        [placeholder]="'CONTACT.MESSAGE_PLACEHOLDER' | translate" class="form-control"></textarea>
             </div>
 
-            <button type="submit" class="submit-btn">{{ 'CONTACT.SEND_BUTTON' | translate }}</button>
+            <!-- Honeypot for bots: hidden from people and screen readers. -->
+            <div class="hp-field" aria-hidden="true">
+              <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" [(ngModel)]="form.website"></label>
+            </div>
+
+            <p class="form-note">
+              {{ 'CONTACT.PRIVACY_NOTE' | translate }}
+              <a routerLink="/legal/privacy">{{ 'LEGAL.PRIVACY_TITLE' | translate }}</a>
+            </p>
+            <p class="form-error" *ngIf="errorKey" role="alert">{{ errorKey | translate }}</p>
+
+            <button type="submit" class="submit-btn" [disabled]="isSending">
+              {{ (isSending ? 'CONTACT.SENDING' : 'CONTACT.SEND_BUTTON') | translate }}
+            </button>
           </form>
         </div>
       </div>

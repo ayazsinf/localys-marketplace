@@ -1,0 +1,101 @@
+<section class="admin-page">
+  <header>
+    <h1>{{ 'ADMIN_USERS.TITLE' | translate }}</h1>
+    <p>{{ 'ADMIN_USERS.SUBTITLE' | translate }}</p>
+  </header>
+
+  <form class="user-search" (ngSubmit)="search()">
+    <input type="search" name="q" [(ngModel)]="query" [placeholder]="'ADMIN_USERS.SEARCH_PLACEHOLDER' | translate">
+    <button type="submit">{{ 'ADMIN_USERS.SEARCH' | translate }}</button>
+    <span class="count" *ngIf="!isLoading">{{ 'ADMIN_USERS.COUNT' | translate: { count: totalElements } }}</span>
+  </form>
+
+  <p class="status" *ngIf="isLoading">{{ 'ADMIN_USERS.LOADING' | translate }}</p>
+  <p class="status error" *ngIf="errorMessage">{{ errorMessage | translate }}</p>
+
+  <div class="table-wrap" *ngIf="!isLoading && users.length">
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>{{ 'ADMIN_USERS.USER' | translate }}</th>
+          <th>{{ 'ADMIN_USERS.JOINED' | translate }}</th>
+          <th>{{ 'ADMIN_USERS.LISTINGS' | translate }}</th>
+          <th>{{ 'ADMIN_USERS.REPORTS' | translate }}</th>
+          <th>{{ 'ADMIN_USERS.STATUS' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let user of users">
+          <tr [class.suspended]="user.suspendedAt" [class.deleted]="user.deletedAt">
+            <td class="who">
+              <a [routerLink]="['/users', user.id]" *ngIf="!user.deletedAt && !user.suspendedAt; else plainName">
+                {{ user.displayName || user.username }}
+              </a>
+              <ng-template #plainName><span>{{ user.displayName || user.username }}</span></ng-template>
+              <small>{{ user.email || '-' }}</small>
+            </td>
+            <td>{{ user.createdAt | date:'mediumDate' }}</td>
+            <td>{{ user.activeListings }}</td>
+            <td [class.alert]="user.reportsReceived > 0">{{ user.reportsReceived }}</td>
+            <td>
+              <span class="badge deleted" *ngIf="user.deletedAt">{{ 'ADMIN_USERS.STATE_DELETED' | translate }}</span>
+              <span class="badge suspended" *ngIf="user.suspendedAt && !user.deletedAt">
+                {{ 'ADMIN_USERS.STATE_SUSPENDED' | translate }}
+              </span>
+              <span class="badge admin" *ngIf="isAdmin(user)">{{ 'ADMIN_USERS.STATE_ADMIN' | translate }}</span>
+              <span class="badge active" *ngIf="!user.deletedAt && !user.suspendedAt && !isAdmin(user)">
+                {{ 'ADMIN_USERS.STATE_ACTIVE' | translate }}
+              </span>
+            </td>
+            <td class="row-actions">
+              <ng-container *ngIf="!user.deletedAt && !isAdmin(user)">
+                <button type="button" class="delete" *ngIf="!user.suspendedAt && suspendingId !== user.id"
+                        (click)="openSuspend(user)">
+                  {{ 'ADMIN_USERS.SUSPEND' | translate }}
+                </button>
+                <button type="button" class="approve" *ngIf="user.suspendedAt"
+                        [disabled]="processingId === user.id" (click)="unsuspend(user)">
+                  {{ 'ADMIN_USERS.UNSUSPEND' | translate }}
+                </button>
+              </ng-container>
+            </td>
+          </tr>
+          <tr class="detail-row" *ngIf="suspendingId === user.id">
+            <td colspan="6">
+              <label class="reason">
+                {{ 'ADMIN_USERS.REASON_LABEL' | translate }}
+                <textarea rows="2" maxlength="500" [(ngModel)]="suspensionReason"
+                          [placeholder]="'ADMIN_USERS.REASON_PLACEHOLDER' | translate"></textarea>
+              </label>
+              <p class="hint">{{ 'ADMIN_USERS.SUSPEND_HINT' | translate }}</p>
+              <div class="actions">
+                <button type="button" class="secondary" (click)="cancelSuspend()">
+                  {{ 'PROFILE.ACTION_CANCEL' | translate }}
+                </button>
+                <button type="button" class="delete" [disabled]="!suspensionReason.trim() || processingId === user.id"
+                        (click)="suspend(user)">
+                  {{ 'ADMIN_USERS.CONFIRM_SUSPEND' | translate }}
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr class="detail-row reason-row" *ngIf="user.suspendedAt && !user.deletedAt && suspendingId !== user.id">
+            <td colspan="6">
+              {{ 'ADMIN_USERS.SUSPENDED_ON' | translate: { date: (user.suspendedAt | date:'medium') } }}
+              <span *ngIf="user.suspensionReason"> · {{ user.suspensionReason }}</span>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="empty" *ngIf="!isLoading && users.length === 0">{{ 'ADMIN_USERS.EMPTY' | translate }}</p>
+
+  <nav class="pager" *ngIf="totalPages > 1">
+    <button type="button" [disabled]="page === 0" (click)="goTo(page - 1)">‹</button>
+    <span>{{ page + 1 }} / {{ totalPages }}</span>
+    <button type="button" [disabled]="page >= totalPages - 1" (click)="goTo(page + 1)">›</button>
+  </nav>
+</section>
