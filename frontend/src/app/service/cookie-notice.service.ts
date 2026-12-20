@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 const STORAGE_KEY = 'localys_cookie_notice';
 /** Bump when the cookies in use change, so everyone sees the notice again. */
@@ -12,7 +13,8 @@ const NOTICE_VERSION = '1';
  */
 @Injectable({ providedIn: 'root' })
 export class CookieNoticeService {
-  readonly visible = signal(!this.acknowledged());
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  readonly visible = signal(this.isBrowser && !this.acknowledged());
 
   acknowledge(): void {
     try {

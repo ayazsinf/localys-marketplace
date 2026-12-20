@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject, Observable, catchError, finalize, map, of, shareReplay, tap, timeout } from 'rxjs';
 import { environment } from '../../environments/environment';
 
@@ -32,10 +33,15 @@ export class AuthService {
 
   readonly authState$ = this.authenticatedSubject.asObservable();
   private refreshInFlight: Observable<boolean> | null = null;
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   constructor(private readonly http: HttpClient) {}
 
   initialize(): Observable<boolean> {
+    // Server-side rendering is anonymous: public pages only, no session cookies forwarded.
+    if (!this.isBrowser) {
+      return of(false);
+    }
     return this.refreshSession();
   }
 

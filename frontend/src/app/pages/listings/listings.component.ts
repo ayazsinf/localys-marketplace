@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { resolveImageUrl } from '../../shared/image-url';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BoostOffer, Listing, ListingRemovalReason, ListingService } from '../../service/listing.service';
-import { environment } from '../../../environments/environment';
 
 interface RemovalOption {
   value: ListingRemovalReason;
@@ -175,17 +175,6 @@ export class ListingsComponent implements OnInit {
   }
 
   getImageUrl(url?: string): string {
-    if (!url) {
-      return '';
-    }
-    const origin = window.location.origin;
-    if (url.startsWith(origin) && environment.apiUrl.startsWith('http')) {
-      return `${environment.apiUrl}${url.substring(origin.length)}`;
-    }
-    if (url.startsWith('http://') || url.startsWith('https://')) {
-      return url;
-    }
-    const normalized = url.startsWith('/') ? url : `/${url}`;
-    return `${environment.apiUrl}${normalized}`;
+    return resolveImageUrl(url);
   }
 }

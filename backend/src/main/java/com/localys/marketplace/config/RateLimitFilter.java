@@ -37,6 +37,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("login", "POST", "/auth/login", 10, Duration.ofMinutes(5), Scope.IP),
             new Rule("register", "POST", "/auth/register", 5, Duration.ofHours(1), Scope.IP),
             new Rule("contact", "POST", "/api/contact", 5, Duration.ofHours(1), Scope.IP),
+            new Rule("listing-views", "POST", "/api/products/*/view", 300, Duration.ofHours(1), Scope.IP),
             new Rule("listing-create", "POST", "/api/listings", 30, Duration.ofDays(1), Scope.USER),
             new Rule("listing-images", "POST", "/api/listings/*/images", 100, Duration.ofHours(1), Scope.USER),
             new Rule("messages", "POST", "/api/conversations/*/messages", 30, Duration.ofMinutes(1), Scope.USER),
@@ -44,7 +45,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("conversation-start", "POST", "/api/conversations/with/*", 20, Duration.ofHours(1), Scope.USER),
             new Rule("offers", "POST", "/api/offers", 30, Duration.ofHours(1), Scope.USER),
             new Rule("reports", "POST", "/api/reports", 20, Duration.ofDays(1), Scope.USER),
-            new Rule("export", "GET", "/api/users/me/export", 5, Duration.ofHours(1), Scope.USER)
+            new Rule("export", "GET", "/api/users/me/export", 5, Duration.ofHours(1), Scope.USER),
+            new Rule("push-subscribe", "POST", "/api/push/subscriptions", 20, Duration.ofHours(1), Scope.USER)
     );
 
     private final RateLimitService rateLimitService;

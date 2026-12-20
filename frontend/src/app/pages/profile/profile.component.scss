@@ -429,3 +429,26 @@
     margin-top: 14px;
   }
 }
+
+.push-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.push-state {
+  font-weight: 600;
+  color: #6b7280;
+
+  &.on {
+    color: #166534;
+  }
+}
+
+.push-error {
+  color: #b42318;
+  margin-top: 10px;
+}

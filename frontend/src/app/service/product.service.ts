@@ -91,4 +91,9 @@ export class ProductService {
   getProductDetail(id: number) {
     return this.http.get<ProductDetail>(`/api/products/${id}`);
   }
+
+  /** Counts a view of the listing page; call it from the browser only. */
+  recordView(id: number) {
+    return this.http.post<void>(`/api/products/${id}/view`, {});
+  }
 }

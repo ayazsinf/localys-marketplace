@@ -9,6 +9,7 @@ import { FavoritesService } from '../../service/favorites.service';
 import { CurrentUserService } from '../../service/current-user.service';
 import { AuthService } from '../../service/auth.service';
 import { AuthDialogService } from '../../service/auth-dialog.service';
+import { slugify } from '../../service/seo.service';
 
 const ADDED_FEEDBACK_MS = 1500;
 
@@ -105,8 +106,13 @@ export class ProductCardComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** A real link (with the listing's slug) so search engines can follow it. */
+  get detailLink(): (string | number)[] {
+    return ['/products', this.product.id, slugify(this.product.name) || 'listing'];
+  }
+
   openDetails() {
-    this.router.navigate(['/products', this.product.id]);
+    this.router.navigate(this.detailLink);
   }
 
   imageUrl(): string {

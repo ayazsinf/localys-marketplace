@@ -15,6 +15,9 @@ import com.localys.marketplace.repository.ConversationRepository;
 import com.localys.marketplace.repository.MessageRepository;
 import com.localys.marketplace.repository.ProductRepository;
 import com.localys.marketplace.repository.UserRepository;
+import com.localys.marketplace.service.push.PushEvent;
+import com.localys.marketplace.service.push.WebPushService;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -44,6 +47,7 @@ public class MessageService {
     private final UserBlockService userBlockService;
     private final MessageSafetyService messageSafetyService;
     private final MediaStorageService mediaStorageService;
+    private final ApplicationEventPublisher events;
 
     public MessageService(
             ConversationRepository conversationRepository,
@@ -55,7 +59,8 @@ public class MessageService {
             EmailService emailService,
             UserBlockService userBlockService,
             MessageSafetyService messageSafetyService,
-            MediaStorageService mediaStorageService
+            MediaStorageService mediaStorageService,
+            ApplicationEventPublisher events
     ) {
         this.conversationRepository = conversationRepository;
         this.participantRepository = participantRepository;
@@ -67,6 +72,7 @@ public class MessageService {
         this.userBlockService = userBlockService;
         this.messageSafetyService = messageSafetyService;
         this.mediaStorageService = mediaStorageService;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -225,8 +231,18 @@ public class MessageService {
 
         MessageDto dto = toMessageDto(saved);
         messagingTemplate.convertAndSend("/topic/conversations/" + conversation.getId(), dto);
+        String text = saved.getBody().isEmpty() && saved.getImageUrl() != null ? "📷" : saved.getBody();
+        if (recipient != null) {
+            // Only the display name: the username can be an email address.
+            String senderName = sender.getDisplayName() == null || sender.getDisplayName().isBlank()
+                    ? "Localys" : sender.getDisplayName();
+            String title = conversation.getProduct() != null
+                    ? senderName + " · " + conversation.getProduct().getName()
+                    : senderName;
+            events.publishEvent(new PushEvent(recipient.getId(), new WebPushService.Message(
+                    title, text, "/messages?conversationId=" + conversation.getId(), "conversation-" + conversation.getId())));
+        }
         if (recipientWasCaughtUp) {
-            String text = saved.getBody().isEmpty() && saved.getImageUrl() != null ? "📷" : saved.getBody();
             String preview = text.length() > MAX_EMAIL_PREVIEW
                     ? text.substring(0, MAX_EMAIL_PREVIEW) + "…"
                     : text;

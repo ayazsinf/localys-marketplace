@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
+import { catchError, debounce, of, switchMap, tap, timer } from 'rxjs';
 import { Product } from '../../modules/product.model';
 import { DeliveryFilter, PageResponse, ProductSearchParams, ProductService, ProductSort } from '../../service/product.service';
 import { ITEM_CONDITIONS, ItemCondition } from '../../service/listing.service';
@@ -122,9 +122,17 @@ export class HomeComponent implements OnInit {
       .subscribe(params => this.applyUrlFilters(params));
 
     // Debounced so typing in the search box or dragging the price slider sends one request.
+    // The first search starts at once: server-side rendering does not wait for timers.
+    let firstSearch = true;
     this.filters$
       .pipe(
-        debounceTime(300),
+        debounce(() => {
+          if (firstSearch) {
+            firstSearch = false;
+            return of(null);
+          }
+          return timer(300);
+        }),
         tap(() => {
           this.isLoading.set(true);
           this.loadError.set(false);

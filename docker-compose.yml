@@ -71,6 +71,8 @@ services:
     command: sh -c "npm ci && npm run start"
     environment:
       - CHOKIDAR_USEPOLLING=true
+      # Server-side rendering calls the backend directly inside the Docker network.
+      - API_INTERNAL_URL=http://backend:8080
     depends_on:
       - backend
     ports:

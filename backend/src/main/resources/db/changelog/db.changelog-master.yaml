@@ -552,3 +552,14 @@ databaseChangeLog:
             splitStatements: true
             stripComments: false
             endDelimiter: ;
+
+  - changeSet:
+      id: 049-push-subscriptions
+      author: claude
+      changes:
+        - sqlFile:
+            path: db/migration/V49__push_subscriptions.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;

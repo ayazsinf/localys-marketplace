@@ -117,7 +117,17 @@ public class ProductController {
     // Belirli bir ürünü getir
     @GetMapping("/{id}")
     @Transactional(readOnly = true)
-    public ResponseEntity<ProductDetailDto> getProductById(
+    public ResponseEntity<ProductDetailDto> getProductById(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(toDetailDto(productService.getProductById(id)));
+    }
+
+    /**
+     * Counts a detail-page view. Separate from the GET so that server-side rendering, link
+     * previews and crawlers fetching the listing do not count; the page calls it from the browser.
+     */
+    @PostMapping("/{id}/view")
+    @Transactional(readOnly = true)
+    public ResponseEntity<Void> recordView(
             @PathVariable("id") Long id,
             @AuthenticationPrincipal CustomUserDetails viewer
     ) {
@@ -129,7 +139,7 @@ public class ProductController {
         if (viewer == null || !viewer.getUserId().equals(sellerId)) {
             listingStatsService.recordView(product.getId());
         }
-        return ResponseEntity.ok(toDetailDto(product));
+        return ResponseEntity.noContent().build();
     }
 
     private ProductDetailDto toDetailDto(Product product) {

@@ -1,12 +1,17 @@
-import { AfterViewInit, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { AfterViewInit, ChangeDetectorRef, Component, DestroyRef, OnDestroy, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { Location, isPlatformBrowser } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslateService } from '@ngx-translate/core';
+import { resolveImageUrl } from '../../shared/image-url';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { AuthService } from '../../service/auth.service';
 import { CartService } from '../../service/cart.service';
 import { CurrentUserService } from '../../service/current-user.service';
 import { MessagingService } from '../../service/messaging.service';
 import { ProductDetail, ProductService } from '../../service/product.service';
-import { environment } from '../../../environments/environment';
-import * as L from 'leaflet';
+import type * as Leaflet from 'leaflet';
+import { loadLeaflet } from '../../shared/leaflet-loader';
+import { SeoService, slugify } from '../../service/seo.service';
 import { Product } from '../../modules/product.model';
 import { AuthDialogService } from '../../service/auth-dialog.service';
 import { REPORT_REASONS, ReportReason, ReportService } from '../../service/report.service';
@@ -34,7 +39,13 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
   offerAmount = 0;
   offerError = '';
   contactError = '';
-  private map: L.Map | null = null;
+  private map: Leaflet.Map | null = null;
+  private destroyed = false;
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly location = inject(Location);
+  private readonly seo = inject(SeoService);
+  private readonly translate = inject(TranslateService);
   private mapObserver: ResizeObserver | null = null;
   private viewReady = false;
 
@@ -56,9 +67,19 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
     if (this.authService.isAuthenticated) {
       this.currentUserService.ensureLoaded();
     }
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    if (!Number.isFinite(id)) {
+    // Also reacts to moving from one listing to another (similar listings, links in messages).
+    this.route.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(params => this.load(params));
+  }
+
+  private load(params: ParamMap): void {
+    const id = Number(params.get('id'));
+    if (!Number.isInteger(id) || id <= 0) {
       this.router.navigate(['/']);
+      return;
+    }
+    if (this.product?.id === id) {
       return;
     }
 
@@ -66,12 +87,75 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
       next: product => {
         this.product = product;
         this.selectedImage = product.imageUrls?.[0] ?? null;
+        this.applySeo(product);
+        if (this.fixSlug(product, params.get('slug'))) {
+          return;
+        }
         this.cdr.detectChanges();
         this.tryInitMap();
-        this.loadMyOffer(product.id);
+        if (this.isBrowser) {
+          this.loadMyOffer(product.id);
+          this.productService.recordView(product.id).subscribe({ error: () => {} });
+        }
       },
       error: () => {
         this.router.navigate(['/']);
+      }
+    });
+  }
+
+  /** The canonical address is /products/:id/:slug; returns true when the server redirects to it. */
+  private fixSlug(product: ProductDetail, currentSlug: string | null): boolean {
+    const slug = slugify(product.name);
+    if (!slug || currentSlug === slug) {
+      return false;
+    }
+    if (this.isBrowser) {
+      // Just correct the address bar: the page is already showing the right listing.
+      const query = this.router.url.includes('?') ? this.router.url.slice(this.router.url.indexOf('?')) : '';
+      this.location.replaceState(`/products/${product.id}/${slug}${query}`);
+      return false;
+    }
+    // On the server a navigation turns into an HTTP redirect to the canonical address.
+    this.router.navigate(['/products', product.id, slug], { replaceUrl: true, queryParamsHandling: 'preserve' });
+    return true;
+  }
+
+  private applySeo(product: ProductDetail): void {
+    const price = formatPrice(product.price, product.currency, this.translate.currentLang);
+    const place = product.locationText ? ` · ${product.locationText}` : '';
+    const description = product.description?.trim()
+      ? `${price}${place} – ${product.description}`
+      : this.translate.instant('SEO.PRODUCT_DESCRIPTION', { name: product.name, price, place });
+    const image = product.imageUrls?.[0] ? this.seo.absolute(resolveImageUrl(product.imageUrls[0])) : null;
+    const path = `/products/${product.id}/${slugify(product.name) || 'listing'}`;
+    this.seo.setPage({
+      title: `${product.name} – ${price}`,
+      description,
+      image,
+      type: 'product',
+      path,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        description: product.description || undefined,
+        image: (product.imageUrls ?? []).slice(0, 5).map(url => this.seo.absolute(resolveImageUrl(url))),
+        sku: product.sku || undefined,
+        brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
+        itemCondition: product.condition === 'NEW'
+          ? 'https://schema.org/NewCondition'
+          : product.condition === 'FOR_PARTS' ? 'https://schema.org/DamagedCondition' : 'https://schema.org/UsedCondition',
+        offers: {
+          '@type': 'Offer',
+          url: this.seo.absolute(path),
+          price: product.price,
+          priceCurrency: product.currency || 'EUR',
+          availability: product.active && product.stockQty > 0 && !product.sellerAway
+            ? 'https://schema.org/InStock'
+            : 'https://schema.org/OutOfStock',
+          seller: { '@type': 'Person', name: this.sellerName || undefined }
+        }
       }
     });
   }
@@ -82,6 +166,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.destroyMap();
   }
 
@@ -268,11 +353,13 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
     return !!(userId && this.product?.vendorUserId && userId === this.product.vendorUserId);
   }
 
-  private initMap(): void {
+  private async initMap(): Promise<void> {
+    // Leaflet needs the browser's window, so it is loaded on demand and never on the server.
+    const L = await loadLeaflet();
     this.destroyMap();
 
     const container = document.getElementById('listing-map');
-    if (!container) {
+    if (!container || this.destroyed) {
       return;
     }
 
@@ -295,7 +382,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
     }).addTo(this.map);
 
     if (hasLocation) {
-      L.marker([centerLat, centerLng], { icon: this.createMarkerIcon() }).addTo(this.map);
+      L.marker([centerLat, centerLng], { icon: this.createMarkerIcon(L) }).addTo(this.map);
     }
 
     if (typeof ResizeObserver !== 'undefined') {
@@ -326,20 +413,17 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   private tryInitMap(): void {
-    if (!this.viewReady || !this.product) {
+    if (!this.isBrowser || !this.viewReady || !this.product) {
       return;
     }
-    requestAnimationFrame(() => this.initMap());
+    requestAnimationFrame(() => void this.initMap());
   }
 
-  private createMarkerIcon(): L.Icon {
-    const iconUrl = new URL('/assets/leaflet/marker-icon.png', window.location.origin).toString();
-    const iconRetinaUrl = new URL('/assets/leaflet/marker-icon-2x.png', window.location.origin).toString();
-    const shadowUrl = new URL('/assets/leaflet/marker-shadow.png', window.location.origin).toString();
+  private createMarkerIcon(L: typeof Leaflet): Leaflet.Icon {
     return L.icon({
-      iconUrl,
-      iconRetinaUrl,
-      shadowUrl,
+      iconUrl: '/assets/leaflet/marker-icon.png',
+      iconRetinaUrl: '/assets/leaflet/marker-icon-2x.png',
+      shadowUrl: '/assets/leaflet/marker-shadow.png',
       iconSize: [25, 41],
       iconAnchor: [12, 41],
       shadowSize: [41, 41]
@@ -347,18 +431,7 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   getImageUrl(url?: string): string {
-    if (!url) {
-      return '';
-    }
-    const origin = window.location.origin;
-    if (url.startsWith(origin) && environment.apiUrl.startsWith('http')) {
-      return `${environment.apiUrl}${url.substring(origin.length)}`;
-    }
-    if (url.startsWith('http://') || url.startsWith('https://')) {
-      return url;
-    }
-    const normalized = url.startsWith('/') ? url : `/${url}`;
-    return `${environment.apiUrl}${normalized}`;
+    return resolveImageUrl(url);
   }
 
   private toCartProduct(product: ProductDetail): Product {
@@ -374,5 +447,13 @@ export class ProductDetailComponent implements OnInit, OnDestroy, AfterViewInit 
       stockQty: product.stockQty ?? undefined,
       vendorUserId: product.vendorUserId ?? null
     };
+  }
+}
+
+function formatPrice(amount: number, currency: string | null | undefined, lang: string | undefined): string {
+  try {
+    return new Intl.NumberFormat(lang || 'en', { style: 'currency', currency: currency || 'EUR' }).format(amount);
+  } catch {
+    return `${amount} ${currency ?? ''}`.trim();
   }
 }

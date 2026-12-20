@@ -275,6 +275,26 @@
     </div>
 
     <div class="account-card">
+      <h2>{{ 'PUSH.TITLE' | translate }}</h2>
+      <p class="muted">{{ 'PUSH.HINT' | translate }}</p>
+      <p class="muted" *ngIf="!pushSupported">{{ 'PUSH.UNSUPPORTED' | translate }}</p>
+      <ng-container *ngIf="pushSupported">
+        <p class="muted" *ngIf="pushConfig && !pushConfig.enabled">{{ 'PUSH.UNAVAILABLE' | translate }}</p>
+        <p class="muted" *ngIf="pushBlocked && !pushSubscribed">{{ 'PUSH.BLOCKED' | translate }}</p>
+        <div class="push-row" *ngIf="pushConfig?.enabled">
+          <span class="push-state" [class.on]="pushSubscribed">
+            {{ (pushSubscribed ? 'PUSH.STATE_ON' : 'PUSH.STATE_OFF') | translate }}
+          </span>
+          <button type="button" class="btn-secondary" [disabled]="pushBusy || (pushBlocked && !pushSubscribed)"
+                  (click)="togglePush()">
+            {{ (pushSubscribed ? 'PUSH.DISABLE' : 'PUSH.ENABLE') | translate }}
+          </button>
+        </div>
+        <p class="push-error" *ngIf="pushErrorKey" role="alert">{{ pushErrorKey | translate }}</p>
+      </ng-container>
+    </div>
+
+    <div class="account-card">
       <h2>{{ 'VACATION.TITLE' | translate }}</h2>
       <p class="muted">{{ 'VACATION.HINT' | translate }}</p>
       <label class="checkbox">

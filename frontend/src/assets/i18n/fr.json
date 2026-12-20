@@ -845,6 +845,18 @@
     "ALERTS": "Alertes",
     "ALERTS_HINT": "Nouvelles annonces pour vos recherches et baisses de prix"
   },
+  "PUSH": {
+    "TITLE": "Notifications sur cet appareil",
+    "HINT": "Recevez une alerte sur ce téléphone ou cet ordinateur pour les nouveaux messages, offres et commandes, même quand Localys est fermé.",
+    "UNSUPPORTED": "Ce navigateur ne peut pas recevoir de notifications. Sur iPhone, ajoutez d'abord Localys à l'écran d'accueil.",
+    "UNAVAILABLE": "Les notifications ne sont pas encore disponibles.",
+    "BLOCKED": "Les notifications de Localys sont bloquées dans les réglages de votre navigateur.",
+    "STATE_ON": "Activées sur cet appareil",
+    "STATE_OFF": "Désactivées sur cet appareil",
+    "ENABLE": "Activer",
+    "DISABLE": "Désactiver",
+    "ERROR": "Impossible de modifier les notifications. Veuillez réessayer."
+  },
   "BADGES": {
     "EMAIL_VERIFIED": "E-mail vérifié",
     "PHONE_PROVIDED": "Téléphone renseigné",
@@ -1139,5 +1151,15 @@
       "CONTACT_TITLE": "Contact",
       "CONTACT_BODY": "Pour toute question ou pour signaler un contenu illicite, utilisez le formulaire de contact ou écrivez à {{email}}."
     }
+  },
+  "SEO": {
+    "HOME_TITLE": "Localys – Achetez et vendez d'occasion près de chez vous",
+    "DEFAULT_DESCRIPTION": "Déposez des petites annonces gratuites, achetez et vendez d'occasion près de chez vous et échangez en toute sécurité avec les membres de Localys.",
+    "ABOUT_DESCRIPTION": "Localys est une place de marché où chacun peut déposer des annonces gratuites, vendre ce qu'il n'utilise plus et acheter en confiance près de chez lui.",
+    "CONTACT_DESCRIPTION": "Une question sur Localys, une commande ou votre compte ? Écrivez-nous, nous vous répondrons par e-mail.",
+    "CATEGORIES_TITLE": "Toutes les catégories",
+    "CATEGORIES_DESCRIPTION": "Parcourez toutes les catégories d'annonces d'occasion sur Localys : mode, électronique, maison, loisirs, véhicules et plus.",
+    "PRODUCT_DESCRIPTION": "{{name}} à {{price}}{{place}} sur Localys.",
+    "PROFILE_DESCRIPTION": "Annonces et avis de {{name}} sur Localys ({{count}} annonces en ligne)."
   }
 }

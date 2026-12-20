@@ -24,7 +24,9 @@
   </div>
 
   <div class="product-info">
-    <h3 class="product-name">{{ product.name }}</h3>
+    <h3 class="product-name">
+      <a [routerLink]="detailLink" (click)="$event.stopPropagation()">{{ product.name }}</a>
+    </h3>
     <div class="product-meta">
       <span class="condition-badge" *ngIf="product.condition">{{ ('CONDITION.' + product.condition) | translate }}</span>
       <span class="product-location" *ngIf="product.locationText">📍 {{ product.locationText }}</span>

@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { AuthService } from '../../service/auth.service';
@@ -6,6 +7,7 @@ import { EMAIL_CATEGORIES, EmailCategory, EmailPreferences, UserProfile, UserSer
 import { TranslateService } from '@ngx-translate/core';
 import { getLocaleForLanguage } from '../../shared/market';
 import { BlockedUser, BlockService } from '../../service/block.service';
+import { PushConfig, PushNotificationService } from '../../service/push-notification.service';
 
 @Component({
   selector: 'app-profile',
@@ -74,6 +76,14 @@ export class ProfileComponent implements OnInit {
     defaultBilling: false
   };
 
+  /** Web push on this device. */
+  pushConfig: PushConfig | null = null;
+  pushSubscribed = false;
+  pushBusy = false;
+  pushErrorKey = '';
+  private readonly push = inject(PushNotificationService);
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     public authService: AuthService,
     private userService: UserService,
@@ -84,6 +94,7 @@ export class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadBlockedUsers();
+    this.loadPush();
     this.userService.getEmailPreferences().subscribe({
       next: preferences => {
         this.emailPreferences = preferences;
@@ -320,6 +331,46 @@ export class ProfileComponent implements OnInit {
       defaultShipping: true,
       defaultBilling: false
     };
+  }
+
+  get pushSupported(): boolean {
+    return this.push.supported;
+  }
+
+  get pushBlocked(): boolean {
+    return this.push.permission === 'denied';
+  }
+
+  async togglePush(): Promise<void> {
+    if (!this.pushConfig?.enabled || this.pushBusy) {
+      return;
+    }
+    this.pushBusy = true;
+    this.pushErrorKey = '';
+    try {
+      if (this.pushSubscribed) {
+        await this.push.disable();
+      } else {
+        await this.push.enable(this.pushConfig.publicKey);
+      }
+    } catch {
+      this.pushErrorKey = this.pushBlocked ? 'PUSH.BLOCKED' : 'PUSH.ERROR';
+    } finally {
+      this.pushBusy = false;
+    }
+  }
+
+  private loadPush(): void {
+    if (!this.push.supported) {
+      return;
+    }
+    this.push.subscribed$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(subscribed => (this.pushSubscribed = subscribed));
+    this.push.config().subscribe({
+      next: config => (this.pushConfig = config),
+      error: () => (this.pushConfig = null)
+    });
   }
 
   toggleEmail(category: EmailCategory, wanted: boolean): void {

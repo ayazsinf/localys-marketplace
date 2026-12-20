@@ -845,6 +845,18 @@
     "ALERTS": "Alerts",
     "ALERTS_HINT": "New listings for saved searches and price drops"
   },
+  "PUSH": {
+    "TITLE": "Notifications on this device",
+    "HINT": "Get an alert on this phone or computer for new messages, offers and orders, even when Localys is closed.",
+    "UNSUPPORTED": "This browser cannot receive notifications. On iPhone, add Localys to your home screen first.",
+    "UNAVAILABLE": "Notifications are not available yet.",
+    "BLOCKED": "Notifications are blocked for Localys in your browser settings.",
+    "STATE_ON": "On for this device",
+    "STATE_OFF": "Off for this device",
+    "ENABLE": "Turn on",
+    "DISABLE": "Turn off",
+    "ERROR": "Notifications could not be changed. Please try again."
+  },
   "BADGES": {
     "EMAIL_VERIFIED": "Email verified",
     "PHONE_PROVIDED": "Phone number given",
@@ -1139,5 +1151,15 @@
       "CONTACT_TITLE": "Contact",
       "CONTACT_BODY": "For any question or to report illegal content, use the contact form or write to {{email}}."
     }
+  },
+  "SEO": {
+    "HOME_TITLE": "Localys – Buy and sell second-hand near you",
+    "DEFAULT_DESCRIPTION": "Post free classified ads, buy and sell second-hand items near you and chat safely with other members on Localys.",
+    "ABOUT_DESCRIPTION": "Localys is a marketplace where anyone can post free listings, sell what they no longer use and buy safely near home.",
+    "CONTACT_DESCRIPTION": "A question about Localys, an order or your account? Write to us and we will reply by email.",
+    "CATEGORIES_TITLE": "All categories",
+    "CATEGORIES_DESCRIPTION": "Browse every category of second-hand listings on Localys: fashion, electronics, home, leisure, vehicles and more.",
+    "PRODUCT_DESCRIPTION": "{{name}} for {{price}}{{place}} on Localys.",
+    "PROFILE_DESCRIPTION": "Listings and reviews of {{name}} on Localys ({{count}} active listings)."
   }
 }

@@ -38,6 +38,14 @@ logging:
     sql: trace
 
 app:
+  # Public address of the site, used in sitemap.xml.
+  site-url: ${APP_SITE_URL:https://localys.shop}
+  push:
+    # Web push (VAPID) keys, base64url. Generate once with: npx web-push generate-vapid-keys
+    # Push stays off while they are empty.
+    vapid-public-key: ${APP_PUSH_VAPID_PUBLIC_KEY:}
+    vapid-private-key: ${APP_PUSH_VAPID_PRIVATE_KEY:}
+    subject: ${APP_PUSH_SUBJECT:mailto:contact@localys.shop}
   rate-limit:
     enabled: ${APP_RATE_LIMIT_ENABLED:true}
   contact:

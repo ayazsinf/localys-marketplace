@@ -8,6 +8,9 @@ import com.localys.marketplace.model.SavedSearch;
 import com.localys.marketplace.model.UserEntity;
 import com.localys.marketplace.model.enums.NotificationType;
 import com.localys.marketplace.repository.NotificationRepository;
+import com.localys.marketplace.service.push.PushEvent;
+import com.localys.marketplace.service.push.WebPushService;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -24,15 +27,27 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
     private final EmailService emailService;
     private final LocalizationService localizationService;
+    private final ApplicationEventPublisher events;
 
     public NotificationService(
             NotificationRepository notificationRepository,
             EmailService emailService,
-            LocalizationService localizationService
+            LocalizationService localizationService,
+            ApplicationEventPublisher events
     ) {
         this.notificationRepository = notificationRepository;
         this.emailService = emailService;
         this.localizationService = localizationService;
+        this.events = events;
+    }
+
+    /** Stores the notification and pushes it to the browsers the user subscribed (after commit). */
+    private void save(Notification notification) {
+        notificationRepository.save(notification);
+        if (notification.getUser() != null) {
+            events.publishEvent(new PushEvent(notification.getUser().getId(), new WebPushService.Message(
+                    notification.getTitle(), notification.getMessage(), notification.getLink(), null)));
+        }
     }
 
     public void createProductCreatedNotification(UserEntity user, Product product) {
@@ -46,7 +61,7 @@ public class NotificationService {
         notification.setMessage(localizationService.message("notification.product.submitted.message", product.getName()));
         notification.setLink("/listings");
         notification.setRead(false);
-        notificationRepository.save(notification);
+        save(notification);
         emailService.sendProductCreatedEmail(user, product);
     }
 
@@ -61,7 +76,7 @@ public class NotificationService {
         notification.setMessage(localizationService.message("notification.product.pending-admin.message", product.getName()));
         notification.setLink("/admin/listings");
         notification.setRead(false);
-        notificationRepository.save(notification);
+        save(notification);
         emailService.sendAdminProductPendingEmail(admin, product);
     }
 
@@ -102,7 +117,7 @@ public class NotificationService {
         notification.setMessage(formatFavoriteMessage(actor, product));
         notification.setLink("/products/" + product.getId());
         notification.setRead(false);
-        notificationRepository.save(notification);
+        save(notification);
         emailService.sendFavoriteAddedEmail(recipient, actor, product);
     }
 
@@ -290,7 +305,7 @@ public class NotificationService {
         notification.setMessage(localizationService.message(messageKey + ".message", args));
         notification.setLink(link);
         notification.setRead(false);
-        notificationRepository.save(notification);
+        save(notification);
         emailService.sendNotificationEmail(user, type, notification.getTitle(), notification.getMessage(), link);
     }
 
@@ -370,7 +385,7 @@ public class NotificationService {
         notification.setMessage(message);
         notification.setLink("/listings");
         notification.setRead(false);
-        notificationRepository.save(notification);
+        save(notification);
         if (approved) {
             emailService.sendProductApprovedEmail(user, product);
         } else {

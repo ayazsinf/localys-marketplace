@@ -5,6 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { Product } from '../../modules/product.model';
 import { ProductService } from '../../service/product.service';
 import { PublicProfile, PublicProfileService } from '../../service/public-profile.service';
+import { SeoService } from '../../service/seo.service';
 import { Review, ReviewRole, ReviewService } from '../../service/review.service';
 import { getLocaleForLanguage } from '../../shared/market';
 import { AuthService } from '../../service/auth.service';
@@ -59,7 +60,8 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private authService: AuthService,
     private blockService: BlockService,
-    private currentUserService: CurrentUserService
+    private currentUserService: CurrentUserService,
+    private seo: SeoService
   ) {}
 
   ngOnInit(): void {
@@ -190,6 +192,13 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
       next: profile => {
         this.profile = profile;
         this.isLoading = false;
+        const name = profile.displayName || this.translateService.instant('PROFILE_PUBLIC.MEMBER');
+        this.seo.setPage({
+          title: name,
+          description: this.translateService.instant('SEO.PROFILE_DESCRIPTION', { name, count: profile.activeListingCount }),
+          type: 'profile',
+          path: `/users/${profile.id}`
+        });
         this.loadListings();
         this.loadBlockState();
         this.cdr.detectChanges();
@@ -197,6 +206,7 @@ export class PublicProfileComponent implements OnInit, OnDestroy {
       error: () => {
         this.isLoading = false;
         this.notFound = true;
+        this.seo.setPage({ noindex: true });
         this.cdr.detectChanges();
       }
     }));

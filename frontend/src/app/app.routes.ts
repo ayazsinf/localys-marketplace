@@ -30,10 +30,10 @@ import {ListingWizardComponent} from "./pages/listing-wizard/listing-wizard.comp
 import {OffersComponent} from "./pages/offers/offers.component";
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent },
-  { path: 'about', component: AboutComponent },
-  { path: 'contact', component: ContactComponent },
-  { path: 'categories', component: CategoriesComponent },
+  { path: '', component: HomeComponent, data: { seo: {} } },
+  { path: 'about', component: AboutComponent, data: { seo: { title: 'ABOUT.TITLE', description: 'SEO.ABOUT_DESCRIPTION' } } },
+  { path: 'contact', component: ContactComponent, data: { seo: { title: 'CONTACT.TITLE', description: 'SEO.CONTACT_DESCRIPTION' } } },
+  { path: 'categories', component: CategoriesComponent, data: { seo: { title: 'SEO.CATEGORIES_TITLE', description: 'SEO.CATEGORIES_DESCRIPTION' } } },
   { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
   { path: 'listings', component: ListingsComponent, canActivate: [authGuard] },
   { path: 'listings/new', component: ListingWizardComponent, canActivate: [authGuard] },
@@ -49,7 +49,7 @@ export const routes: Routes = [
   { path: 'admin/users', component: AdminUsersComponent, canActivate: [authGuard] },
   { path: 'admin/contact', component: AdminContactComponent, canActivate: [authGuard] },
   { path: 'account-status', component: AccountStatusComponent },
-  { path: 'legal/:page', component: LegalComponent },
+  { path: 'legal/:page', component: LegalComponent, data: { seo: { manual: true } } },
   { path: 'wallet', component: WalletComponent, canActivate: [authGuard] },
   { path: 'cart', component: CartComponent, canActivate: [authGuard] },
   { path: 'orders', component: OrdersComponent, canActivate: [authGuard] },
@@ -57,7 +57,8 @@ export const routes: Routes = [
   { path: 'orders/:id/label', component: ShippingLabelComponent, canActivate: [authGuard] },
   { path: 'orders/:id', component: OrderDetailComponent, canActivate: [authGuard] },
   { path: 'checkout', component: CheckoutComponent },
-  { path: 'products/:id', component: ProductDetailComponent },
-  { path: 'users/:id', component: PublicProfileComponent },
+  { path: 'products/:id', component: ProductDetailComponent, data: { seo: { manual: true } } },
+  { path: 'products/:id/:slug', component: ProductDetailComponent, data: { seo: { manual: true } } },
+  { path: 'users/:id', component: PublicProfileComponent, data: { seo: { manual: true } } },
   { path: '**', redirectTo: '' }
 ];

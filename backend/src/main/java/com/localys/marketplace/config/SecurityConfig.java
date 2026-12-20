@@ -50,6 +50,7 @@ public class SecurityConfig {
               .requestMatchers("/api/categories/**").permitAll()
               .requestMatchers("/api/products/**").permitAll()
               .requestMatchers(HttpMethod.GET, "/api/banners").permitAll()
+              .requestMatchers(HttpMethod.GET, "/api/seo/**").permitAll()
               .requestMatchers(HttpMethod.POST, "/api/contact").permitAll()
               .requestMatchers(HttpMethod.GET, "/api/users/*/reviews", "/api/users/*/public").permitAll()
               .requestMatchers("/api/admin/**").hasRole("ADMIN")

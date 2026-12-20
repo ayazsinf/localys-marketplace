@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of } from 'rxjs';
 import { AuthService } from '../../service/auth.service';
@@ -18,6 +19,7 @@ const AUTOPLAY_MS = 6000;
 })
 export class HomeCarouselComponent implements OnInit {
   private readonly bannerService = inject(BannerService);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly authService = inject(AuthService);
@@ -48,6 +50,9 @@ export class HomeCarouselComponent implements OnInit {
         this.loaded.set(true);
       });
 
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (!reduceMotion) {
       const timer = setInterval(() => {

@@ -845,6 +845,18 @@
     "ALERTS": "Uyarılar",
     "ALERTS_HINT": "Kayıtlı aramalar için yeni ilanlar ve fiyat düşüşleri"
   },
+  "PUSH": {
+    "TITLE": "Bu cihazdaki bildirimler",
+    "HINT": "Yeni mesajlar, teklifler ve siparişler için Localys kapalıyken bile bu telefonda veya bilgisayarda uyarı alın.",
+    "UNSUPPORTED": "Bu tarayıcı bildirim alamıyor. iPhone'da önce Localys'i ana ekrana ekleyin.",
+    "UNAVAILABLE": "Bildirimler henüz kullanılamıyor.",
+    "BLOCKED": "Localys bildirimleri tarayıcı ayarlarınızda engellenmiş.",
+    "STATE_ON": "Bu cihazda açık",
+    "STATE_OFF": "Bu cihazda kapalı",
+    "ENABLE": "Aç",
+    "DISABLE": "Kapat",
+    "ERROR": "Bildirim ayarı değiştirilemedi. Lütfen tekrar deneyin."
+  },
   "BADGES": {
     "EMAIL_VERIFIED": "E-posta doğrulandı",
     "PHONE_PROVIDED": "Telefon numarası var",
@@ -1139,5 +1151,15 @@
       "CONTACT_TITLE": "İletişim",
       "CONTACT_BODY": "Her türlü soru için veya yasa dışı içeriği bildirmek için iletişim formunu kullanın ya da {{email}} adresine yazın."
     }
+  },
+  "SEO": {
+    "HOME_TITLE": "Localys – Yakınınızda ikinci el alın ve satın",
+    "DEFAULT_DESCRIPTION": "Localys'te ücretsiz ilan verin, yakınınızda ikinci el ürünler alıp satın ve diğer üyelerle güvenle mesajlaşın.",
+    "ABOUT_DESCRIPTION": "Localys, herkesin ücretsiz ilan verebildiği, artık kullanmadığı eşyaları satabildiği ve yakınında güvenle alışveriş yapabildiği bir pazar yeridir.",
+    "CONTACT_DESCRIPTION": "Localys, bir sipariş veya hesabınızla ilgili bir sorunuz mu var? Bize yazın, e-posta ile yanıt verelim.",
+    "CATEGORIES_TITLE": "Tüm kategoriler",
+    "CATEGORIES_DESCRIPTION": "Localys'teki tüm ikinci el ilan kategorilerine göz atın: moda, elektronik, ev, hobi, araçlar ve daha fazlası.",
+    "PRODUCT_DESCRIPTION": "{{name}}, {{price}}{{place}} – Localys'te.",
+    "PROFILE_DESCRIPTION": "{{name}} adlı üyenin Localys'teki ilanları ve değerlendirmeleri ({{count}} aktif ilan)."
   }
 }

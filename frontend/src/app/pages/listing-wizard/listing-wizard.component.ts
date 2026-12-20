@@ -2,7 +2,8 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import * as L from 'leaflet';
+import type * as Leaflet from 'leaflet';
+import { loadLeaflet } from '../../shared/leaflet-loader';
 import { Observable, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { CategoryNode, CategoryService } from '../../service/category.service';
@@ -63,8 +64,10 @@ export class ListingWizardComponent implements OnInit, OnDestroy {
 
   form: ListingRequest = this.emptyForm();
 
-  private map: L.Map | null = null;
-  private marker: L.Marker | null = null;
+  private map: Leaflet.Map | null = null;
+  private marker: Leaflet.Marker | null = null;
+  /** Loaded on demand: Leaflet needs the browser's window, so it must stay out of the server bundle's start-up. */
+  private leaflet: typeof Leaflet | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -345,7 +348,7 @@ export class ListingWizardComponent implements OnInit, OnDestroy {
   private afterStepChange(): void {
     this.destroyMap();
     if (this.step === 'location') {
-      setTimeout(() => this.initMap(), 0);
+      setTimeout(() => void this.initMap(), 0);
     }
     window.scrollTo({ top: 0 });
   }
@@ -470,9 +473,10 @@ export class ListingWizardComponent implements OnInit, OnDestroy {
     return getDefaultCountryForLanguage(lang);
   }
 
-  private initMap(): void {
+  private async initMap(): Promise<void> {
+    const L = this.leaflet ?? (this.leaflet = await loadLeaflet());
     const container = document.getElementById('wizard-location-map');
-    if (!container) {
+    if (!container || this.map) {
       return;
     }
     this.map = L.map(container).setView([FALLBACK_LAT, FALLBACK_LNG], 11);
@@ -484,7 +488,8 @@ export class ListingWizardComponent implements OnInit, OnDestroy {
   }
 
   private updateMap(): void {
-    if (!this.map) {
+    const L = this.leaflet;
+    if (!this.map || !L) {
       return;
     }
     const lat = this.form.latitude;

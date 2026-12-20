@@ -5,8 +5,8 @@ export function resolveImageUrl(url?: string | null): string {
   if (!url) {
     return '';
   }
-  const origin = window.location.origin;
-  if (url.startsWith(origin) && environment.apiUrl.startsWith('http')) {
+  const origin = globalThis.location?.origin ?? '';
+  if (origin && url.startsWith(origin) && environment.apiUrl.startsWith('http')) {
     return `${environment.apiUrl}${url.substring(origin.length)}`;
   }
   if (url.startsWith('http://') || url.startsWith('https://')) {
