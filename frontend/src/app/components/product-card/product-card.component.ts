@@ -1,14 +1,16 @@
-import { Component, Input, OnInit, output } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { Product } from '../../modules/product.model';
 import { ProductQuickViewComponent } from '../product-quick-view/product-quick-view.component';
 import { CartService } from '../../service/cart.service';
-import { environment } from '../../../environments/environment';
+import { resolveImageUrl } from '../../shared/image-url';
 import { FavoritesService } from '../../service/favorites.service';
 import { CurrentUserService } from '../../service/current-user.service';
 import { AuthService } from '../../service/auth.service';
 import { AuthDialogService } from '../../service/auth-dialog.service';
+
+const ADDED_FEEDBACK_MS = 1500;
 
 @Component({
   selector: 'app-product-card',
@@ -16,10 +18,16 @@ import { AuthDialogService } from '../../service/auth-dialog.service';
   templateUrl: './product-card.component.html',
   styleUrl: './product-card.component.scss',
 })
-export class ProductCardComponent implements OnInit {
+export class ProductCardComponent implements OnInit, OnDestroy {
   @Input() product!: Product;
 
   add = output<Product>();
+
+  imageFailed = false;
+  isAdding = false;
+  /** Briefly true after a successful add, to show a check mark. */
+  justAdded = false;
+  private addedTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     private dialog: MatDialog,
@@ -44,10 +52,26 @@ export class ProductCardComponent implements OnInit {
       this.currentUserService.ensureLoaded();
       return;
     }
-    if (this.isOwner()) {
+    if (this.isOwner() || this.isAdding) {
       return;
     }
-    this.cartService.add(this.product);
+    this.isAdding = true;
+    this.cartService.addToCart(this.product).subscribe({
+      next: () => {
+        this.isAdding = false;
+        this.justAdded = true;
+        clearTimeout(this.addedTimer);
+        this.addedTimer = setTimeout(() => this.justAdded = false, ADDED_FEEDBACK_MS);
+      },
+      // The cart service already shows the error next to the cart icon.
+      error: () => this.isAdding = false,
+      // Not signed in: the login dialog opened and nothing was added.
+      complete: () => this.isAdding = false
+    });
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.addedTimer);
   }
 
   openQuickView(product: Product, event?: Event) {
@@ -85,19 +109,12 @@ export class ProductCardComponent implements OnInit {
     this.router.navigate(['/products', this.product.id]);
   }
 
+  imageUrl(): string {
+    return this.getImageUrl(this.product.imageUrls?.[0]);
+  }
+
   getImageUrl(url?: string): string {
-    if (!url) {
-      return '';
-    }
-    const origin = window.location.origin;
-    if (url.startsWith(origin) && environment.apiUrl.startsWith('http')) {
-      return `${environment.apiUrl}${url.substring(origin.length)}`;
-    }
-    if (url.startsWith('http://') || url.startsWith('https://')) {
-      return url;
-    }
-    const normalized = url.startsWith('/') ? url : `/${url}`;
-    return `${environment.apiUrl}${normalized}`;
+    return resolveImageUrl(url);
   }
 
   isOwner(): boolean {

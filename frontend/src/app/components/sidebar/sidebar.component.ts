@@ -11,6 +11,7 @@ import {
   SEARCH_RADII_KM,
   SearchArea
 } from '../../service/location.service';
+import { getCategoryIcon } from '../../shared/category-icons';
 
 @Component({
   selector: 'app-sidebar',
@@ -49,6 +50,9 @@ export class SidebarComponent implements OnInit {
   selectedMinPrice = 0;
   selectedMaxPrice = 10000;
   expandedCategoryIds = new Set<number>();
+
+  /** Highlighted in the list; null means "all listings". */
+  @Input() selectedCategoryId: number | null = null;
 
   /** Sets the slider from outside, e.g. when a saved search is opened. */
   @Input() set priceRange(range: { min: number; max: number } | null) {
@@ -110,7 +114,12 @@ export class SidebarComponent implements OnInit {
   }
 
   selectCategory(categoryId: number) {
+    this.selectedCategoryId = categoryId;
     this.categorySelected.emit(categoryId);
+  }
+
+  categoryIcon(categoryName: string): string {
+    return getCategoryIcon(categoryName);
   }
 
   selectCategoryRow(category: CategoryNode): void {
@@ -121,6 +130,7 @@ export class SidebarComponent implements OnInit {
   }
 
   selectAll() {
+    this.selectedCategoryId = null;
     this.categorySelected.emit(null);
   }
 

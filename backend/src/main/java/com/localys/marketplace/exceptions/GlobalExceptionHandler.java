@@ -247,6 +247,14 @@ public class GlobalExceptionHandler {
             ApiError error = new ApiError("INVALID_IMAGE", "Only JPEG, PNG, GIF and WebP images are allowed.");
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
         }
+        if (message.equals("banner not found")) {
+            ApiError error = new ApiError("BANNER_NOT_FOUND", "Banner not found.");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+        }
+        if (message.startsWith("banner ")) {
+            ApiError error = new ApiError("INVALID_BANNER", ex.getMessage() + ".");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        }
         if (message.contains("not awaiting payment") || message.contains("no longer payable")) {
             ApiError error = new ApiError("ORDER_NOT_PAYABLE", "This order can no longer be paid.");
             return ResponseEntity.status(HttpStatus.CONFLICT).body(error);

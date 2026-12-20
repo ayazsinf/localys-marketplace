@@ -12,7 +12,7 @@
     "HOME": "Home",
     "ABOUT": "About",
     "CONTACT": "Contact",
-    "SEARCH_PLACEHOLDER": "Search products, brands, or categories",
+    "SEARCH_PLACEHOLDER": "What are you looking for?",
     "SEARCH": "Search",
     "MENU": "Open navigation menu"
   },
@@ -44,7 +44,8 @@
     "SAVED_SEARCHES": "Saved searches",
     "MY_OFFERS": "My offers",
     "DISPUTES": "Disputes",
-    "WALLET": "My earnings"
+    "WALLET": "My earnings",
+    "BANNERS": "Home banners"
   },
   "COMMON": {
     "CANCEL": "Cancel",
@@ -80,7 +81,10 @@
     "SORT_NEWEST": "Newest first",
     "RESULTS_COUNT": "{{count}} listings",
     "NO_RESULTS": "No listings match your search.",
-    "ERROR_LOAD": "Could not load listings. Please try again."
+    "ERROR_LOAD": "Could not load listings. Please try again.",
+    "TITLE_ALL": "All listings",
+    "TITLE_NEAR": "Listings near {{place}}",
+    "TITLE_NEAR_ME": "Listings near me"
   },
   "FILTERS": {
     "CATEGORIES": "Categories",
@@ -948,5 +952,43 @@
     "NOT_FOUND": "This sale could not be found.",
     "NO_SENDER": "Add an address to your profile so it appears as the sender.",
     "TRACKING_INVALID": "Enter the parcel number given by the carrier (letters and digits)."
+  },
+  "CAROUSEL": {
+    "LABEL": "Offers and news",
+    "PREVIOUS": "Previous",
+    "NEXT": "Next",
+    "EMPTY_ADMIN": "No banner is live",
+    "EMPTY_ADMIN_HINT": "Only admins see this. Click to add banners to the slider."
+  },
+  "ADMIN_BANNERS": {
+    "TITLE": "Home banners",
+    "SUBTITLE": "The images that rotate at the top of the home page.",
+    "ADD": "Add banner",
+    "EDIT": "Edit",
+    "SAVE": "Save",
+    "DELETE": "Delete",
+    "CONFIRM_DELETE": "Delete this banner?",
+    "CHOOSE_IMAGE": "Choose an image",
+    "REPLACE_IMAGE": "Replace image",
+    "SIZE_HINT": "Recommended size: 1320 x 330 px (4:1). JPEG, PNG, WebP or GIF, up to 10 MB.",
+    "FIELD_TITLE": "Title",
+    "FIELD_TITLE_HINT": "Read by screen readers in place of the image.",
+    "FIELD_LINK": "Link (optional)",
+    "FIELD_LINK_HINT": "Optional. A site page (e.g. /about) or an https:// address (opens in a new tab). Leave empty for a plain image.",
+    "FIELD_START": "Start (optional)",
+    "FIELD_END": "End (optional)",
+    "FIELD_ORDER": "Order",
+    "FIELD_ACTIVE": "Active",
+    "STATE_LIVE": "Live",
+    "STATE_INACTIVE": "Inactive",
+    "STATE_SCHEDULED": "Scheduled",
+    "STATE_ENDED": "Ended",
+    "LOADING": "Loading banners...",
+    "EMPTY": "No banners yet. The slider stays hidden until a banner is live.",
+    "ERROR_LOAD": "Could not load the banners.",
+    "ERROR_SAVE": "The action failed. Please try again.",
+    "ERROR_INVALID": "Check the title, link and dates.",
+    "ERROR_INVALID_IMAGE": "Only JPEG, PNG, GIF and WebP images are allowed.",
+    "ERROR_IMAGE_TOO_LARGE": "Images must be 10 MB or smaller."
   }
 }

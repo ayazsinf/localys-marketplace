@@ -18,6 +18,8 @@ import { AuthService } from '../../service/auth.service';
 import { AuthDialogService } from '../../service/auth-dialog.service';
 import { SavedSearchService } from '../../service/saved-search.service';
 import { SearchArea } from '../../service/location.service';
+import { CategoryNode, CategoryService } from '../../service/category.service';
+import { getCategoryIcon } from '../../shared/category-icons';
 
 type SortOption = 'newest' | 'priceLowHigh' | 'priceHighLow' | 'nameAZ';
 
@@ -50,6 +52,7 @@ export class HomeComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly authDialogService = inject(AuthDialogService);
   private readonly savedSearchService = inject(SavedSearchService);
+  private readonly categoryService = inject(CategoryService);
 
   readonly products = signal<Product[]>([]);
   readonly totalElements = signal(0);
@@ -97,6 +100,14 @@ export class HomeComponent implements OnInit {
   });
   private readonly filters$ = toObservable(this.filters);
 
+  /** Top-level categories, shown as quick-filter chips above the results. */
+  readonly topCategories = toSignal(
+    this.categoryService.loadTree().pipe(catchError(() => of([] as CategoryNode[]))),
+    { initialValue: [] as CategoryNode[] }
+  );
+  /** Placeholder cards shown while the first page loads. */
+  readonly skeletonCards = Array.from({ length: 6 }, (_, index) => index);
+
   readonly hasMoreProducts = computed(() => this.products().length < this.totalElements());
 
   readonly hasActiveFilters = computed(() => {
@@ -136,6 +147,10 @@ export class HomeComponent implements OnInit {
 
   onCategorySelected(categoryId: number | null) {
     this.selectedCategoryId.set(categoryId ?? null);
+  }
+
+  categoryIcon(categoryName: string): string {
+    return getCategoryIcon(categoryName);
   }
 
   onPriceRangeChange(range: { min: number; max: number }) {

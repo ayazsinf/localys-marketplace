@@ -35,12 +35,15 @@ import { ListingWizardComponent } from './pages/listing-wizard/listing-wizard.co
 import { OffersComponent } from './pages/offers/offers.component';
 import { SavedSearchesComponent } from './pages/saved-searches/saved-searches.component';
 import { AuthDialogComponent } from './components/auth-dialog/auth-dialog.component';
+import { HomeCarouselComponent } from './components/home-carousel/home-carousel.component';
+import { AdminBannersComponent } from './pages/admin-banners/admin-banners.component';
 
 @NgModule({
   declarations: [
     NavbarComponent,
     SidebarComponent,
     ProductCardComponent,
+    HomeCarouselComponent,
     HomeComponent,
     AboutComponent,
     ContactComponent,
@@ -59,6 +62,7 @@ import { AuthDialogComponent } from './components/auth-dialog/auth-dialog.compon
     AdminListingsComponent,
     AdminReportsComponent,
     AdminDisputesComponent,
+    AdminBannersComponent,
     WalletComponent,
     ShippingLabelComponent,
     SavedSearchesComponent,

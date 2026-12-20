@@ -2,9 +2,13 @@
   <h3>{{ 'FILTERS.CATEGORIES' | translate }}</h3>
   <ul class="category-list">
     <li>
-      <a href="#" (click)="selectAll(); $event.preventDefault()" class="category-link">
-        {{ 'FILTERS.ALL_PRODUCTS' | translate }}
-      </a>
+      <div class="category-row" [class.is-active]="selectedCategoryId === null" (click)="selectAll()">
+        <span class="category-icon" aria-hidden="true">✨</span>
+        <a href="#" (click)="$event.preventDefault()" class="category-link"
+           [attr.aria-current]="selectedCategoryId === null ? 'true' : null">
+          {{ 'FILTERS.ALL_PRODUCTS' | translate }}
+        </a>
+      </div>
     </li>
     <ng-container *ngTemplateOutlet="categoryTree; context: { nodes: categories, depth: 0 }"></ng-container>
   </ul>
@@ -14,13 +18,21 @@
       <li>
         <div
           class="category-row"
-          [class.category-row--expandable]="hasChildren(category)"
-          [style.padding-left.px]="depth * 14"
+          [class.category-row--nested]="depth > 0"
+          [class.is-active]="selectedCategoryId === category.id"
+          [style.padding-left.px]="10 + depth * 18"
           (click)="selectCategoryRow(category)"
           [attr.aria-expanded]="hasChildren(category) ? isExpanded(category.id) : null">
-          <a href="#" (click)="$event.preventDefault()" class="category-link">
+          @if (depth === 0) {
+            <span class="category-icon" aria-hidden="true">{{ categoryIcon(category.name) }}</span>
+          }
+          <a href="#" (click)="$event.preventDefault()" class="category-link"
+             [attr.aria-current]="selectedCategoryId === category.id ? 'true' : null">
             {{ category.name | categoryDisplay }}
           </a>
+          @if (hasChildren(category)) {
+            <span class="material-icons category-chevron" [class.is-open]="isExpanded(category.id)" aria-hidden="true">expand_more</span>
+          }
         </div>
         @if (hasChildren(category) && isExpanded(category.id)) {
           <ul class="category-list category-list--nested">
@@ -108,8 +120,8 @@
             </div>
 
             <div class="price-values">
-                <span>${{ selectedMinPrice }}</span>
-                <span>${{ selectedMaxPrice }}</span>
+                <span>{{ selectedMinPrice }} €</span>
+                <span>{{ selectedMaxPrice }} €</span>
             </div>
         </div>
     </div>

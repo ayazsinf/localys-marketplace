@@ -1,5 +1,21 @@
 @import "leaflet/dist/leaflet.css";
 
+/*
+ * Brand palette, taken from the logo. Navy carries buttons, text and selected states;
+ * amber is kept for small highlights (sliders, focus rings, active markers) so it never dominates.
+ */
+:root {
+  --brand-navy: #023254;
+  --brand-navy-dark: #01223a;
+  --brand-navy-tint: #eef2f7;
+  --brand-accent: #fea518;
+  --brand-accent-hover: #f08c0a;
+  --brand-accent-soft: #fff1d6;
+  --brand-accent-text: #92400e;
+  --surface-muted: #f3f4f6;
+  --border-subtle: #e8eaee;
+}
+
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 

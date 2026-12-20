@@ -508,3 +508,14 @@ databaseChangeLog:
             splitStatements: true
             stripComments: false
             endDelimiter: ;
+
+  - changeSet:
+      id: 045-home-banners
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V45__home_banners.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;

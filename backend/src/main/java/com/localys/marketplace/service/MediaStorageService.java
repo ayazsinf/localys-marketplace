@@ -67,6 +67,14 @@ public class MediaStorageService {
         return storeImages("messages/" + conversationId, List.of(file)).get(0);
     }
 
+    /** An image for the home page slider. */
+    public String storeBannerImage(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Only image uploads are allowed");
+        }
+        return storeImages("banners", List.of(file)).get(0);
+    }
+
     private List<String> storeImages(String folder, List<MultipartFile> files) {
         if (files == null || files.isEmpty()) {
             return List.of();

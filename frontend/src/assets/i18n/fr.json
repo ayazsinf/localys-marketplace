@@ -12,7 +12,7 @@
     "HOME": "Accueil",
     "ABOUT": "A propos",
     "CONTACT": "Contact",
-    "SEARCH_PLACEHOLDER": "Rechercher un produit, une marque ou une categorie",
+    "SEARCH_PLACEHOLDER": "Que recherchez-vous ?",
     "SEARCH": "Rechercher",
     "MENU": "Ouvrir le menu de navigation"
   },
@@ -44,7 +44,8 @@
     "SAVED_SEARCHES": "Recherches enregistrees",
     "MY_OFFERS": "Mes offres",
     "DISPUTES": "Litiges",
-    "WALLET": "Mes gains"
+    "WALLET": "Mes gains",
+    "BANNERS": "Bannieres d'accueil"
   },
   "COMMON": {
     "CANCEL": "Annuler",
@@ -80,7 +81,10 @@
     "SORT_NEWEST": "Plus recentes",
     "RESULTS_COUNT": "{{count}} annonces",
     "NO_RESULTS": "Aucune annonce ne correspond a votre recherche.",
-    "ERROR_LOAD": "Impossible de charger les annonces. Reessayez."
+    "ERROR_LOAD": "Impossible de charger les annonces. Reessayez.",
+    "TITLE_ALL": "Toutes les annonces",
+    "TITLE_NEAR": "Annonces pres de {{place}}",
+    "TITLE_NEAR_ME": "Annonces autour de moi"
   },
   "FILTERS": {
     "CATEGORIES": "Categories",
@@ -948,5 +952,43 @@
     "NOT_FOUND": "Vente introuvable.",
     "NO_SENDER": "Ajoutez une adresse a votre profil pour qu'elle apparaisse comme expediteur.",
     "TRACKING_INVALID": "Saisissez le numero de colis donne par le transporteur (lettres et chiffres)."
+  },
+  "CAROUSEL": {
+    "LABEL": "Offres et annonces",
+    "PREVIOUS": "Precedent",
+    "NEXT": "Suivant",
+    "EMPTY_ADMIN": "Aucune banniere en ligne",
+    "EMPTY_ADMIN_HINT": "Visible uniquement par les administrateurs. Cliquez pour ajouter les bannieres du carrousel."
+  },
+  "ADMIN_BANNERS": {
+    "TITLE": "Bannieres d'accueil",
+    "SUBTITLE": "Les images qui defilent en haut de la page d'accueil.",
+    "ADD": "Ajouter la banniere",
+    "EDIT": "Modifier",
+    "SAVE": "Enregistrer",
+    "DELETE": "Supprimer",
+    "CONFIRM_DELETE": "Supprimer cette banniere ?",
+    "CHOOSE_IMAGE": "Choisir une image",
+    "REPLACE_IMAGE": "Remplacer l'image",
+    "SIZE_HINT": "Taille conseillee : 1320 x 330 px (format 4:1). JPEG, PNG, WebP ou GIF, 10 Mo max.",
+    "FIELD_TITLE": "Titre",
+    "FIELD_TITLE_HINT": "Lu par les lecteurs d'ecran a la place de l'image.",
+    "FIELD_LINK": "Lien (facultatif)",
+    "FIELD_LINK_HINT": "Facultatif. Une page du site (ex. /about) ou une adresse https:// (ouverte dans un nouvel onglet). Laissez vide pour une simple image.",
+    "FIELD_START": "Debut (facultatif)",
+    "FIELD_END": "Fin (facultatif)",
+    "FIELD_ORDER": "Ordre",
+    "FIELD_ACTIVE": "Active",
+    "STATE_LIVE": "En ligne",
+    "STATE_INACTIVE": "Desactivee",
+    "STATE_SCHEDULED": "Programmee",
+    "STATE_ENDED": "Terminee",
+    "LOADING": "Chargement des bannieres...",
+    "EMPTY": "Aucune banniere. Le carrousel est masque tant qu'aucune banniere n'est en ligne.",
+    "ERROR_LOAD": "Impossible de charger les bannieres.",
+    "ERROR_SAVE": "L'operation a echoue. Veuillez reessayer.",
+    "ERROR_INVALID": "Verifiez le titre, le lien et les dates.",
+    "ERROR_INVALID_IMAGE": "Seules les images JPEG, PNG, GIF et WebP sont acceptees.",
+    "ERROR_IMAGE_TOO_LARGE": "L'image doit faire 10 Mo maximum."
   }
 }

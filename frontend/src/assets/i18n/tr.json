@@ -12,7 +12,7 @@
     "HOME": "Anasayfa",
     "ABOUT": "Hakkimizda",
     "CONTACT": "Iletisim",
-    "SEARCH_PLACEHOLDER": "Urun, marka veya kategori ara",
+    "SEARCH_PLACEHOLDER": "Ne ariyorsunuz?",
     "SEARCH": "Ara",
     "MENU": "Gezinme menusunu ac"
   },
@@ -44,7 +44,8 @@
     "SAVED_SEARCHES": "Kayitli Aramalar",
     "MY_OFFERS": "Tekliflerim",
     "DISPUTES": "Itirazlar",
-    "WALLET": "Kazanclarim"
+    "WALLET": "Kazanclarim",
+    "BANNERS": "Ana sayfa bannerlari"
   },
   "COMMON": {
     "CANCEL": "Iptal",
@@ -80,7 +81,10 @@
     "SORT_NEWEST": "En yeniler",
     "RESULTS_COUNT": "{{count}} ilan",
     "NO_RESULTS": "Aramaniza uygun ilan bulunamadi.",
-    "ERROR_LOAD": "Ilanlar yuklenemedi. Lutfen tekrar deneyin."
+    "ERROR_LOAD": "Ilanlar yuklenemedi. Lutfen tekrar deneyin.",
+    "TITLE_ALL": "Tum ilanlar",
+    "TITLE_NEAR": "{{place}} yakinindaki ilanlar",
+    "TITLE_NEAR_ME": "Yakinimdaki ilanlar"
   },
   "FILTERS": {
     "CATEGORIES": "Kategoriler",
@@ -948,5 +952,43 @@
     "NOT_FOUND": "Bu satis bulunamadi.",
     "NO_SENDER": "Gonderen olarak gorunmesi icin profilinize bir adres ekleyin.",
     "TRACKING_INVALID": "Kargo firmasinin verdigi takip numarasini girin (harf ve rakam)."
+  },
+  "CAROUSEL": {
+    "LABEL": "Kampanyalar ve duyurular",
+    "PREVIOUS": "Onceki",
+    "NEXT": "Sonraki",
+    "EMPTY_ADMIN": "Yayinda banner yok",
+    "EMPTY_ADMIN_HINT": "Bunu sadece adminler gorur. Slider icin banner eklemek uzere tiklayin."
+  },
+  "ADMIN_BANNERS": {
+    "TITLE": "Ana sayfa bannerlari",
+    "SUBTITLE": "Ana sayfanin ustunde donen resimler.",
+    "ADD": "Banner ekle",
+    "EDIT": "Duzenle",
+    "SAVE": "Kaydet",
+    "DELETE": "Sil",
+    "CONFIRM_DELETE": "Bu banner silinsin mi?",
+    "CHOOSE_IMAGE": "Resim sec",
+    "REPLACE_IMAGE": "Resmi degistir",
+    "SIZE_HINT": "Onerilen boyut: 1320 x 330 px (4:1). JPEG, PNG, WebP veya GIF, en fazla 10 MB.",
+    "FIELD_TITLE": "Baslik",
+    "FIELD_TITLE_HINT": "Ekran okuyucular resmin yerine bunu okur.",
+    "FIELD_LINK": "Link (istege bagli)",
+    "FIELD_LINK_HINT": "Istege bagli. Bir site sayfasi (orn. /about) veya https:// adresi (yeni sekmede acilir). Sadece resim icin bos birakin.",
+    "FIELD_START": "Baslangic (istege bagli)",
+    "FIELD_END": "Bitis (istege bagli)",
+    "FIELD_ORDER": "Sira",
+    "FIELD_ACTIVE": "Aktif",
+    "STATE_LIVE": "Yayinda",
+    "STATE_INACTIVE": "Pasif",
+    "STATE_SCHEDULED": "Zamanlandi",
+    "STATE_ENDED": "Bitti",
+    "LOADING": "Bannerlar yukleniyor...",
+    "EMPTY": "Henuz banner yok. Yayinda banner olmadikca slider gizli kalir.",
+    "ERROR_LOAD": "Bannerlar yuklenemedi.",
+    "ERROR_SAVE": "Islem basarisiz oldu. Lutfen tekrar deneyin.",
+    "ERROR_INVALID": "Basligi, linki ve tarihleri kontrol edin.",
+    "ERROR_INVALID_IMAGE": "Sadece JPEG, PNG, GIF ve WebP resimleri kabul edilir.",
+    "ERROR_IMAGE_TOO_LARGE": "Resim en fazla 10 MB olabilir."
   }
 }
