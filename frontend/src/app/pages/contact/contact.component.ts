@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { LEGAL_INFO } from '../../shared/legal-info';
 
 @Component({
   selector: 'app-contact',
@@ -9,6 +10,8 @@ import { environment } from '../../../environments/environment';
   styleUrl: './contact.component.scss',
 })
 export class ContactComponent {
+  readonly legal = LEGAL_INFO;
+
   form = {
     name: '',
     email: '',

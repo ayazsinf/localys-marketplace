@@ -19,6 +19,7 @@ import {AdminReportsComponent} from "./pages/admin-reports/admin-reports.compone
 import {AdminDisputesComponent} from "./pages/admin-disputes/admin-disputes.component";
 import {AdminBannersComponent} from "./pages/admin-banners/admin-banners.component";
 import {AdminUsersComponent} from "./pages/admin-users/admin-users.component";
+import {AdminContactComponent} from "./pages/admin-contact/admin-contact.component";
 import {AccountStatusComponent} from "./pages/account-status/account-status.component";
 import {LegalComponent} from "./pages/legal/legal.component";
 import {WalletComponent} from "./pages/wallet/wallet.component";
@@ -46,6 +47,7 @@ export const routes: Routes = [
   { path: 'admin/disputes', component: AdminDisputesComponent, canActivate: [authGuard] },
   { path: 'admin/banners', component: AdminBannersComponent, canActivate: [authGuard] },
   { path: 'admin/users', component: AdminUsersComponent, canActivate: [authGuard] },
+  { path: 'admin/contact', component: AdminContactComponent, canActivate: [authGuard] },
   { path: 'account-status', component: AccountStatusComponent },
   { path: 'legal/:page', component: LegalComponent },
   { path: 'wallet', component: WalletComponent, canActivate: [authGuard] },

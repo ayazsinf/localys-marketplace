@@ -541,3 +541,14 @@ databaseChangeLog:
             splitStatements: true
             stripComments: false
             endDelimiter: ;
+
+  - changeSet:
+      id: 048-contact-message-handling
+      author: claude
+      changes:
+        - sqlFile:
+            path: db/migration/V48__contact_message_handling.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;

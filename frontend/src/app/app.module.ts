@@ -38,6 +38,7 @@ import { AuthDialogComponent } from './components/auth-dialog/auth-dialog.compon
 import { HomeCarouselComponent } from './components/home-carousel/home-carousel.component';
 import { AdminBannersComponent } from './pages/admin-banners/admin-banners.component';
 import { AdminUsersComponent } from './pages/admin-users/admin-users.component';
+import { AdminContactComponent } from './pages/admin-contact/admin-contact.component';
 import { AccountStatusComponent } from './pages/account-status/account-status.component';
 import { LegalComponent } from './pages/legal/legal.component';
 import { SiteFooterComponent } from './components/site-footer/site-footer.component';
@@ -69,6 +70,7 @@ import { CookieBannerComponent } from './components/cookie-banner/cookie-banner.
     AdminDisputesComponent,
     AdminBannersComponent,
     AdminUsersComponent,
+    AdminContactComponent,
     AccountStatusComponent,
     LegalComponent,
     SiteFooterComponent,

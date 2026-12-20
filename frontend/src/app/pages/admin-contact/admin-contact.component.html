@@ -1,0 +1,67 @@
+<section class="admin-page">
+  <header>
+    <h1>{{ 'ADMIN_CONTACT.TITLE' | translate }}</h1>
+    <p>{{ 'ADMIN_CONTACT.SUBTITLE' | translate }}</p>
+  </header>
+
+  <div class="inbox-toolbar">
+    <label class="status-filter">
+      <span>{{ 'ADMIN_CONTACT.STATUS_FILTER' | translate }}</span>
+      <select [ngModel]="status" (ngModelChange)="onStatusChange($event)">
+        <option *ngFor="let option of statusOptions" [ngValue]="option">
+          {{ ('ADMIN_CONTACT.STATUS_' + option) | translate }}
+        </option>
+      </select>
+    </label>
+    <span class="count" *ngIf="!isLoading">{{ 'ADMIN_CONTACT.COUNT' | translate: { count: totalElements } }}</span>
+  </div>
+
+  <p class="status" *ngIf="isLoading">{{ 'ADMIN_CONTACT.LOADING' | translate }}</p>
+  <p class="status error" *ngIf="errorMessage">{{ errorMessage | translate }}</p>
+
+  <ul class="inbox" *ngIf="!isLoading && messages.length">
+    <li class="inbox-item" *ngFor="let message of messages" [class.handled]="message.handledAt">
+      <div class="inbox-head">
+        <div>
+          <h2>{{ message.subject }}</h2>
+          <p class="from">
+            {{ message.name }} · <a [href]="'mailto:' + message.email">{{ message.email }}</a>
+            <ng-container *ngIf="message.userId">
+              · <a [routerLink]="['/users', message.userId]">{{ message.username || ('#' + message.userId) }}</a>
+            </ng-container>
+          </p>
+        </div>
+        <time [attr.datetime]="message.createdAt">{{ message.createdAt | date:'medium' }}</time>
+      </div>
+
+      <p class="body">{{ message.message }}</p>
+
+      <div class="inbox-foot">
+        <span class="badge handled" *ngIf="message.handledAt">
+          {{ 'ADMIN_CONTACT.HANDLED_BY' | translate: { name: message.handledBy || '-', date: (message.handledAt | date:'short') } }}
+        </span>
+        <div class="actions">
+          <a class="reply" [href]="replyLink(message)">{{ 'ADMIN_CONTACT.REPLY' | translate }}</a>
+          <button type="button" class="approve" *ngIf="!message.handledAt"
+                  [disabled]="processingId === message.id" (click)="markHandled(message)">
+            {{ 'ADMIN_CONTACT.MARK_HANDLED' | translate }}
+          </button>
+          <button type="button" class="secondary" *ngIf="message.handledAt"
+                  [disabled]="processingId === message.id" (click)="reopen(message)">
+            {{ 'ADMIN_CONTACT.REOPEN' | translate }}
+          </button>
+        </div>
+      </div>
+    </li>
+  </ul>
+
+  <p class="empty" *ngIf="!isLoading && !errorMessage && messages.length === 0">
+    {{ 'ADMIN_CONTACT.EMPTY' | translate }}
+  </p>
+
+  <nav class="pager" *ngIf="totalPages > 1">
+    <button type="button" [disabled]="page === 0" (click)="goTo(page - 1)">‹</button>
+    <span>{{ page + 1 }} / {{ totalPages }}</span>
+    <button type="button" [disabled]="page >= totalPages - 1" (click)="goTo(page + 1)">›</button>
+  </nav>
+</section>

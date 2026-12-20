@@ -107,6 +107,7 @@ public class AccountService {
         jdbc.update("delete from favorites where user_id = ?", userId);
         jdbc.update("delete from saved_searches where user_id = ?", userId);
         jdbc.update("delete from notifications where user_id = ?", userId);
+        jdbc.update("delete from contact_messages where user_id = ?", userId);
         jdbc.update("delete from user_blocks where blocker_id = ? or blocked_id = ?", userId, userId);
         jdbc.update("delete from cart_items where cart_id in (select id from carts where user_id = ? and status = 'ACTIVE')", userId);
         jdbc.update("delete from carts where user_id = ? and status = 'ACTIVE'", userId);
@@ -220,6 +221,7 @@ public class AccountService {
         export.put("reportsMade", rows("select * from listing_reports where reporter_id = ? order by created_at", userId));
         export.put("blockedUsers", rows("select blocked_id, created_at from user_blocks where blocker_id = ?", userId));
         export.put("disputes", rows("select * from disputes where buyer_id = ? or seller_id = ? order by created_at", userId, userId));
+        export.put("contactMessages", rows("select id, name, email, subject, message, created_at from contact_messages where user_id = ? order by created_at", userId));
         return export;
     }
 

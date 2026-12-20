@@ -1,10 +1,12 @@
 package com.localys.marketplace.service;
 
+import com.localys.marketplace.dto.ContactMessageDto;
 import com.localys.marketplace.model.UserEntity;
 import com.localys.marketplace.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 import java.util.UUID;
@@ -16,6 +18,8 @@ class ContactIntegrationTest extends IntegrationTest {
 
     @Autowired
     private ContactService contactService;
+    @Autowired
+    private AdminContactService adminContactService;
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -30,6 +34,29 @@ class ContactIntegrationTest extends IntegrationTest {
         Map<String, Object> row = jdbc.queryForMap("select * from contact_messages where subject = ?", subject);
         assertThat(row).containsEntry("name", "Ada").containsEntry("email", "ada@example.com");
         assertThat(((Number) row.get("user_id")).longValue()).isEqualTo(user.getId());
+    }
+
+    @Test
+    void adminsWorkThroughTheInbox() {
+        UserEntity admin = data.user("inbox-admin");
+        String subject = "Inbox " + UUID.randomUUID();
+        contactService.submit(new ContactService.ContactRequest(
+                "Ada", "ada@example.com", subject, "Where is my parcel please?", null), null);
+        Long id = jdbc.queryForObject("select id from contact_messages where subject = ?", Long.class, subject);
+
+        assertThat(adminContactService.list(AdminContactService.Status.OPEN, 0, 100).items())
+                .anySatisfy(m -> assertThat(m.id()).isEqualTo(id));
+
+        ContactMessageDto handled = adminContactService.markHandled(id, admin.getId());
+        assertThat(handled.handledAt()).isNotNull();
+        assertThat(handled.handledBy()).isEqualTo(admin.getUsername());
+        assertThat(adminContactService.list(AdminContactService.Status.OPEN, 0, 100).items())
+                .noneSatisfy(m -> assertThat(m.id()).isEqualTo(id));
+        assertThat(adminContactService.list(AdminContactService.Status.HANDLED, 0, 100).items())
+                .anySatisfy(m -> assertThat(m.id()).isEqualTo(id));
+
+        assertThat(adminContactService.reopen(id).handledAt()).isNull();
+        assertThatThrownBy(() -> adminContactService.reopen(-1L)).isInstanceOf(ResponseStatusException.class);
     }
 
     @Test

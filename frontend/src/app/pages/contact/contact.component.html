@@ -12,28 +12,30 @@
         <div class="contact-info">
           <div class="info-card">
             <div class="info-icon">
-              <i class="fas fa-map-marker-alt"></i>
-            </div>
-            <h3>{{ 'CONTACT.ADDRESS_TITLE' | translate }}</h3>
-            <p>{{ 'CONTACT.ADDRESS_LINE_1' | translate }}<br>{{ 'CONTACT.ADDRESS_LINE_2' | translate }}<br>{{ 'CONTACT.ADDRESS_LINE_3' | translate }}</p>
-          </div>
-
-          <div class="info-card">
-            <div class="info-icon">
-              <i class="fas fa-phone"></i>
-            </div>
-            <h3>{{ 'CONTACT.PHONE_TITLE' | translate }}</h3>
-            <p>{{ 'CONTACT.PHONE_NUMBER' | translate }}</p>
-            <p>{{ 'CONTACT.PHONE_HOURS' | translate }}</p>
-          </div>
-
-          <div class="info-card">
-            <div class="info-icon">
               <i class="fas fa-envelope"></i>
             </div>
             <h3>{{ 'CONTACT.EMAIL_TITLE' | translate }}</h3>
-            <p>{{ 'CONTACT.EMAIL_PRIMARY' | translate }}</p>
-            <p>{{ 'CONTACT.EMAIL_SUPPORT' | translate }}</p>
+            <p><a [href]="'mailto:' + legal.email">{{ legal.email }}</a></p>
+            <p>{{ 'CONTACT.RESPONSE_TIME' | translate }}</p>
+          </div>
+
+          <div class="info-card">
+            <div class="info-icon">
+              <i class="fas fa-life-ring"></i>
+            </div>
+            <h3>{{ 'CONTACT.HELP_TITLE' | translate }}</h3>
+            <p>{{ 'CONTACT.HELP_ORDER' | translate }}</p>
+            <p>{{ 'CONTACT.HELP_REPORT' | translate }}</p>
+            <p><a routerLink="/legal/terms">{{ 'LEGAL.TERMS_TITLE' | translate }}</a></p>
+          </div>
+
+          <div class="info-card">
+            <div class="info-icon">
+              <i class="fas fa-building"></i>
+            </div>
+            <h3>{{ 'CONTACT.COMPANY_TITLE' | translate }}</h3>
+            <p>{{ legal.company }}<br>{{ legal.address }}</p>
+            <p><a routerLink="/legal/legal-notice">{{ 'LEGAL.NOTICE_TITLE' | translate }}</a></p>
           </div>
         </div>
 
@@ -76,16 +78,6 @@
               {{ (isSending ? 'CONTACT.SENDING' : 'CONTACT.SEND_BUTTON') | translate }}
             </button>
           </form>
-        </div>
-      </div>
-
-      <div class="map-section">
-        <h2>{{ 'CONTACT.FIND_US_TITLE' | translate }}</h2>
-        <div class="map-placeholder">
-          <div class="map-content">
-            <i class="fas fa-map"></i>
-            <p>{{ 'CONTACT.MAP_PLACEHOLDER' | translate }}</p>
-          </div>
         </div>
       </div>
     </div>

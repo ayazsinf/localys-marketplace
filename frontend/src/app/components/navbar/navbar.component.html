@@ -166,6 +166,9 @@
                             <a *ngIf="isAdmin" routerLink="/admin/users" (click)="closeProfileMenu()">
                                 {{ 'MENU.USERS' | translate }}
                             </a>
+                            <a *ngIf="isAdmin" routerLink="/admin/contact" (click)="closeProfileMenu()">
+                                {{ 'MENU.CONTACT_MESSAGES' | translate }}
+                            </a>
                             <a *ngIf="isAdmin" routerLink="/admin/reports" (click)="closeProfileMenu()">
                                 {{ 'MENU.LISTING_REPORTS' | translate }}
                             </a>

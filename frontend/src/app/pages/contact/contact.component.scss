@@ -133,40 +133,6 @@
   }
 }
 
-.map-section {
-  h2 {
-    font-size: 32px;
-    color: #333;
-    text-align: center;
-    margin-bottom: 30px;
-  }
-}
-
-.map-placeholder {
-  background: white;
-  border-radius: 10px;
-  height: 400px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-
-  .map-content {
-    text-align: center;
-
-    i {
-      font-size: 60px;
-      color: #4A90E2;
-      margin-bottom: 20px;
-    }
-
-    p {
-      font-size: 18px;
-      color: #666;
-    }
-  }
-}
-
 @media (max-width: 768px) {
   .contact-grid {
     grid-template-columns: 1fr;
