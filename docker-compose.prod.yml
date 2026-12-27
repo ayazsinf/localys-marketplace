@@ -58,10 +58,15 @@ services:
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
+    # nginx proxies jenkins.localys.shop to Jenkins running on the host.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./certbot/www:/var/www/certbot:ro
       - ./certbot/conf:/etc/letsencrypt:ro
+      # New media goes to R2; this keeps photos uploaded before the switch served at /uploads/.
+      - /opt/localys/localys-marketplace/uploads:/var/www/uploads:ro
     depends_on:
       - frontend
       - backend

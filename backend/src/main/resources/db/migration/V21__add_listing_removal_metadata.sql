@@ -4,8 +4,10 @@ ALTER TABLE products
     ADD COLUMN IF NOT EXISTS removed_at TIMESTAMP WITH TIME ZONE,
     ADD COLUMN IF NOT EXISTS expires_at TIMESTAMP WITH TIME ZONE;
 
+-- Listings that predate expiry get a full period from the day this runs: counting
+-- from created_at would expire every older listing on the first worker run.
 UPDATE products
-SET expires_at = COALESCE(expires_at, created_at + INTERVAL '45 days')
+SET expires_at = CURRENT_TIMESTAMP + INTERVAL '45 days'
 WHERE expires_at IS NULL;
 
 ALTER TABLE products
