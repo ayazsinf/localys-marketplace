@@ -303,7 +303,10 @@
     "REMOVAL_ADMIN_REMOVED": "Retiré par un admin",
     "REMOVAL_OTHER": "Autre motif",
     "LABEL_EXPIRES_AT": "Expire le",
-    "REMOVAL_EXPIRED": "Expirée"
+    "REMOVAL_EXPIRED": "Expirée",
+    "REACTIVATE": "Republier",
+    "REACTIVATE_HINT": "Remettre l'annonce en ligne telle quelle pour une nouvelle période",
+    "ERROR_REACTIVATE": "L'annonce n'a pas pu être republiée."
   },
   "ADMIN_LISTINGS": {
     "TITLE": "Modération des annonces",

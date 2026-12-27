@@ -137,6 +137,36 @@ export class ListingsComponent implements OnInit {
     });
   }
 
+  isExpired(listing: Listing): boolean {
+    return !listing.active && listing.removalReason === 'EXPIRED';
+  }
+
+  reactivate(listing: Listing): void {
+    this.isSaving = true;
+    this.errorMessage = '';
+    this.listingService.reactivateListing(listing.id).subscribe({
+      next: reactivated => {
+        this.isSaving = false;
+        // The response has no counters; keep the ones already shown.
+        this.listings = this.listings.map(item => item.id === reactivated.id
+          ? {
+              ...reactivated,
+              viewCount: item.viewCount,
+              favoriteCount: item.favoriteCount,
+              conversationCount: item.conversationCount,
+              openOfferCount: item.openOfferCount
+            }
+          : item);
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.isSaving = false;
+        this.errorMessage = 'LISTINGS.ERROR_REACTIVATE';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
   openRemoveListing(listing: Listing): void {
     this.pendingRemovalListing = listing;
     this.removalReason = 'SOLD_ON_LOCALYS';

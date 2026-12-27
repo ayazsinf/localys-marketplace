@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -221,6 +222,25 @@ public class ProductService {
         return productRepository.save(product);
     }
 
+    /**
+     * Puts an expired listing back online as it is: same content and moderation status,
+     * a fresh expiry date and the top of the newest-first results.
+     */
+    public Product reactivateExpiredForVendor(Long id, Vendor vendor) {
+        Product product = productRepository.findByIdAndVendorId(id, vendor.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+        if (product.isActive() || product.getRemovalReason() != ListingRemovalReason.EXPIRED) {
+            throw new IllegalArgumentException("Only expired listings can be reactivated");
+        }
+        product.setActive(true);
+        product.setRemovalReason(null);
+        product.setRemovalNote(null);
+        product.setRemovedAt(null);
+        product.setExpiresAt(resolveExpiry());
+        product.setListedAt(OffsetDateTime.now());
+        return productRepository.save(product);
+    }
+
     public Product approveProduct(Long id, UserEntity reviewer) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found"));
@@ -329,6 +349,11 @@ public class ProductService {
         eventPublisher.publishEvent(new ProductModerationEvent(product.getId(), eventType));
     }
 
+    /** 120.00 from the database and 120 from the form are the same price. */
+    private static boolean samePrice(BigDecimal a, BigDecimal b) {
+        return a == null ? b == null : b != null && a.compareTo(b) == 0;
+    }
+
     private boolean hasModeratedContentChanged(Product current, Product updated) {
         Long currentCategoryId = current.getCategory() != null ? current.getCategory().getId() : null;
         Long updatedCategoryId = updated.getCategory() != null ? updated.getCategory().getId() : null;
@@ -337,7 +362,7 @@ public class ProductService {
                 : updated.getSku();
         return !Objects.equals(current.getName(), updated.getName())
                 || !Objects.equals(current.getDescription(), updated.getDescription())
-                || !Objects.equals(current.getPrice(), updated.getPrice())
+                || !samePrice(current.getPrice(), updated.getPrice())
                 || !Objects.equals(current.getCountry(), updated.getCountry())
                 || !Objects.equals(current.getCurrency(), updated.getCurrency())
                 || !Objects.equals(current.getSku(), updatedSku)

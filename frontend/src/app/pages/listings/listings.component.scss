@@ -67,12 +67,40 @@
   border-color: #fecaca;
 }
 
+.primary-btn,
+.ghost-btn,
+.danger-btn {
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.primary-btn:not(:disabled):hover {
+  background: #1d4ed8;
+}
+
+.ghost-btn:not(:disabled):hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.danger-btn:not(:disabled):hover {
+  background: #fecaca;
+}
+
 .listings-grid {
   margin-top: 20px;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 16px;
-  align-items: flex-start;
+  align-items: stretch;
+
+  .empty-card {
+    grid-column: 1 / -1;
+  }
 }
 
 .listing-card {
@@ -80,8 +108,12 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  width: 100%;
-  max-width: 320px;
+  min-width: 0;
+}
+
+.listing-card--expired .listing-image img {
+  filter: grayscale(0.6);
+  opacity: 0.7;
 }
 
 .listing-image img {
@@ -178,12 +210,38 @@
   margin: 0;
   color: #6b7280;
   font-size: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .listing-actions {
   display: flex;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
   margin-top: auto;
+  padding-top: 4px;
+
+  button {
+    min-width: 0;
+    padding: 9px 12px;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.action-wide {
+  width: 100%;
+}
+
+.action-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 
 .empty-card {

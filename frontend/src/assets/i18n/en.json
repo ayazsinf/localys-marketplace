@@ -303,7 +303,10 @@
     "REMOVAL_ADMIN_REMOVED": "Removed by admin",
     "REMOVAL_OTHER": "Other reason",
     "LABEL_EXPIRES_AT": "Expires",
-    "REMOVAL_EXPIRED": "Expired"
+    "REMOVAL_EXPIRED": "Expired",
+    "REACTIVATE": "Relist",
+    "REACTIVATE_HINT": "Put this listing back online as it is for another period",
+    "ERROR_REACTIVATE": "The listing could not be relisted."
   },
   "ADMIN_LISTINGS": {
     "TITLE": "Listing moderation",

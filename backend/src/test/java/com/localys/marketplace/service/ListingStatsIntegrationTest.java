@@ -75,6 +75,27 @@ class ListingStatsIntegrationTest extends IntegrationTest {
                 .hasMessage("Product not found");
     }
 
+    @Test
+    void reactivatePutsAnExpiredListingBackOnlineUnchanged() {
+        String keyword = "lamp" + UUID.randomUUID().toString().substring(0, 8);
+        Product listing = named(product, keyword, OffsetDateTime.now().minusDays(60));
+        listing.setExpiresAt(OffsetDateTime.now().minusDays(1));
+        productService.expireProduct(productRepository.save(listing));
+        assertThat(newestFirst(keyword)).isEmpty();
+        assertThatThrownBy(() -> productService.reactivateExpiredForVendor(listing.getId(), data.vendor(data.user("other"))))
+                .hasMessage("Product not found");
+
+        Product reactivated = productService.reactivateExpiredForVendor(listing.getId(), vendor);
+
+        assertThat(newestFirst(keyword)).containsExactly(listing.getId());
+        assertThat(reactivated.getName()).isEqualTo("Lamp " + keyword);
+        assertThat(reactivated.getPrice()).isEqualByComparingTo("40.00");
+        assertThat(reactivated.getRemovalReason()).isNull();
+        assertThat(reactivated.getExpiresAt()).isAfter(OffsetDateTime.now().plusDays(1));
+        assertThatThrownBy(() -> productService.reactivateExpiredForVendor(listing.getId(), vendor))
+                .hasMessage("Only expired listings can be reactivated");
+    }
+
     private Product named(Product listing, String keyword, OffsetDateTime listedAt) {
         listing.setName("Lamp " + keyword);
         listing.setListedAt(listedAt);

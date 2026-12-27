@@ -74,6 +74,14 @@ class PriceDropIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void savingTheSamePriceWrittenDifferentlyKeepsTheListingApproved() {
+        updatePrice("100");
+
+        assertThat(productRepository.findById(product.getId()).orElseThrow().getModerationStatus())
+                .isEqualTo(ModerationStatus.APPROVED);
+    }
+
+    @Test
     void noAlertAfterUnfavoriting() {
         favoriteService.removeFavorite(fan.getId(), product.getId());
 

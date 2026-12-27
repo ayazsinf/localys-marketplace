@@ -96,6 +96,15 @@ public class ListingController {
         return ResponseEntity.ok(toDto(productService.renewForVendor(id, vendor)));
     }
 
+    @PostMapping("/{id}/reactivate")
+    public ResponseEntity<ListingDto> reactivateListing(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable("id") Long id
+    ) {
+        Vendor vendor = getOrCreateVendor(userDetails);
+        return ResponseEntity.ok(toDto(productService.reactivateExpiredForVendor(id, vendor)));
+    }
+
     @PostMapping
     public ResponseEntity<ListingDto> createListing(
             @AuthenticationPrincipal CustomUserDetails userDetails,

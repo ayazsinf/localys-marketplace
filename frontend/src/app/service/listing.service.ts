@@ -52,7 +52,7 @@ export interface Listing {
 export const ITEM_CONDITIONS = ['NEW', 'LIKE_NEW', 'GOOD', 'FAIR', 'FOR_PARTS'] as const;
 export type ItemCondition = typeof ITEM_CONDITIONS[number];
 
-export type ListingRemovalReason = 'SOLD_ON_LOCALYS' | 'SOLD_ELSEWHERE' | 'NO_LONGER_AVAILABLE' | 'ADMIN_REMOVED' | 'OTHER';
+export type ListingRemovalReason = 'SOLD_ON_LOCALYS' | 'SOLD_ELSEWHERE' | 'NO_LONGER_AVAILABLE' | 'ADMIN_REMOVED' | 'OTHER' | 'EXPIRED';
 
 export interface RemoveListingRequest {
   reason: ListingRemovalReason;
@@ -103,6 +103,11 @@ export class ListingService {
   /** Moves the listing back to the top of the newest-first results (once a week). */
   renewListing(id: number): Observable<Listing> {
     return this.http.post<Listing>(`${environment.apiUrl}/listings/${id}/renew`, {});
+  }
+
+  /** Puts an expired listing back online unchanged, with a fresh expiry date. */
+  reactivateListing(id: number): Observable<Listing> {
+    return this.http.post<Listing>(`${environment.apiUrl}/listings/${id}/reactivate`, {});
   }
 
   /** What featuring a listing costs. */

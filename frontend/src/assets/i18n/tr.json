@@ -303,7 +303,10 @@
     "REMOVAL_ADMIN_REMOVED": "Admin tarafından kaldırıldı",
     "REMOVAL_OTHER": "Diğer neden",
     "LABEL_EXPIRES_AT": "Yayın bitişi",
-    "REMOVAL_EXPIRED": "Süresi doldu"
+    "REMOVAL_EXPIRED": "Süresi doldu",
+    "REACTIVATE": "Yeniden yayınla",
+    "REACTIVATE_HINT": "İlanı değiştirmeden yeni bir süre için tekrar yayına al",
+    "ERROR_REACTIVATE": "İlan yeniden yayınlanamadı."
   },
   "ADMIN_LISTINGS": {
     "TITLE": "İlan onaylama",
