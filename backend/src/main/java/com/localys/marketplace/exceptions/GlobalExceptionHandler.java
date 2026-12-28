@@ -1,5 +1,7 @@
 package com.localys.marketplace.exceptions;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -13,6 +15,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(UserAlreadyExistsException.class)
     public ResponseEntity<ApiError> handleUserAlreadyExists(UserAlreadyExistsException ex) {
@@ -33,6 +37,10 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RestClientResponseException.class)
     public ResponseEntity<ApiError> handleRestClientResponse(RestClientResponseException ex) {
+        // Keycloak errors carry no secrets; without this a wrong client secret left no trace at all.
+        String body = ex.getResponseBodyAsString();
+        log.warn("Keycloak refused the request: HTTP {} {}", ex.getStatusCode().value(),
+                body.length() > 300 ? body.substring(0, 300) : body);
         if (ex.getStatusCode() == HttpStatus.CONFLICT) {
             ApiError error = new ApiError("USER_ALREADY_EXISTS", "Username or email already exists.");
             return ResponseEntity.status(HttpStatus.CONFLICT).body(error);

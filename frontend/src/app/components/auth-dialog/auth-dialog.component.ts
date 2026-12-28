@@ -130,6 +130,10 @@ export class AuthDialogComponent {
 
   private resolveErrorKey(error: any): string {
     const code = error?.error?.code;
+    // Field rules (username length, email format...) come back as a readable message; translate falls back to it.
+    if (code === 'VALIDATION_ERROR' && error?.error?.message) {
+      return error.error.message;
+    }
     if (code === 'USER_ALREADY_EXISTS') {
       return 'AUTH.ERR_USER_EXISTS';
     }
