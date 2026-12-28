@@ -2,6 +2,9 @@ services:
   db:
     image: postgres:15
     restart: unless-stopped
+    # Three environments and Jenkins share one VPS: every service gets a memory ceiling so one
+    # of them cannot starve the others (the server froze on 2026-12-28 without them).
+    mem_limit: ${DB_MEM_LIMIT:-768m}
     env_file: ${APP_ENV_FILE:-.env.prod}
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
@@ -13,6 +16,8 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:24.0.5
     restart: unless-stopped
+    # Keycloak 24 sizes its heap as a share of this limit.
+    mem_limit: ${KEYCLOAK_MEM_LIMIT:-1200m}
     command:
       - start
     env_file: ${APP_ENV_FILE:-.env.prod}
@@ -33,6 +38,8 @@ services:
   backend:
     build: ./backend
     restart: unless-stopped
+    # The JVM heap is a share of this limit (MaxRAMPercentage in backend/Dockerfile).
+    mem_limit: ${BACKEND_MEM_LIMIT:-1200m}
     env_file: ${APP_ENV_FILE:-.env.prod}
     environment:
       SPRING_PROFILES_ACTIVE: prod
@@ -51,12 +58,14 @@ services:
   frontend:
     build: ./frontend
     restart: unless-stopped
+    mem_limit: ${FRONTEND_MEM_LIMIT:-512m}
     depends_on:
       - backend
 
   nginx:
     image: nginx:1.25-alpine
     restart: unless-stopped
+    mem_limit: 128m
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"

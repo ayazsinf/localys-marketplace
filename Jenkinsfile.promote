@@ -62,6 +62,10 @@ pipeline {
           def httpPort = params.TARGET_ENV == 'uat' ? '28080' : '80'
           def httpsPort = params.TARGET_ENV == 'uat' ? '28443' : '443'
           def targetBranch = params.SOURCE_BRANCH.trim()
+          // UAT signs in through the PROD Keycloak, so its own Keycloak is not started (same as Jenkinsfile).
+          def startServices = params.TARGET_ENV == 'uat'
+            ? '$COMPOSE up -d --no-deps db backend frontend nginx; $COMPOSE stop keycloak || true'
+            : '$COMPOSE up -d'
 
           sh """
             bash -lc 'set -euo pipefail
@@ -79,11 +83,16 @@ pipeline {
             git checkout -B "\$TARGET_BRANCH" "origin/\$TARGET_BRANCH"
             git pull --ff-only origin "\$TARGET_BRANCH"
 
-            APP_ENV_FILE="\$ENV_FILE" HTTP_PORT="\$HTTP_PORT_VALUE" HTTPS_PORT="\$HTTPS_PORT_VALUE" \\
-              docker compose --env-file "\$ENV_FILE" -f "$COMPOSE_FILE" up -d --build
+            export APP_ENV_FILE="\$ENV_FILE" HTTP_PORT="\$HTTP_PORT_VALUE" HTTPS_PORT="\$HTTPS_PORT_VALUE"
+            COMPOSE="docker compose --env-file \$ENV_FILE -f $COMPOSE_FILE"
 
-            APP_ENV_FILE="\$ENV_FILE" HTTP_PORT="\$HTTP_PORT_VALUE" HTTPS_PORT="\$HTTPS_PORT_VALUE" \\
-              docker compose --env-file "\$ENV_FILE" -f "$COMPOSE_FILE" restart nginx'
+            # One image build at a time on the whole server (see Jenkinsfile).
+            flock /var/lock/localys-image-build.lock \$COMPOSE build backend
+            flock /var/lock/localys-image-build.lock \$COMPOSE build frontend
+
+            ${startServices}
+
+            \$COMPOSE restart nginx'
           """
         }
       }

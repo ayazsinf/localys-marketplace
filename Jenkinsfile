@@ -46,11 +46,19 @@ pipeline {
           git checkout -B develop origin/develop
           git pull --ff-only origin develop
 
-          APP_ENV_FILE="$ENV_FILE" HTTP_PORT="$HTTP_PORT_VALUE" HTTPS_PORT="$HTTPS_PORT_VALUE" \
-            docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d --build
+          export APP_ENV_FILE="$ENV_FILE" HTTP_PORT="$HTTP_PORT_VALUE" HTTPS_PORT="$HTTPS_PORT_VALUE"
+          COMPOSE="docker compose --env-file $ENV_FILE -f $COMPOSE_FILE"
 
-          APP_ENV_FILE="$ENV_FILE" HTTP_PORT="$HTTP_PORT_VALUE" HTTPS_PORT="$HTTPS_PORT_VALUE" \
-            docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" restart nginx'
+          # DEV, UAT, PROD and Jenkins share one VPS: building several images at once ran it out of
+          # memory (2026-12-28). One build at a time on the whole server, one image after the other.
+          flock /var/lock/localys-image-build.lock $COMPOSE build backend
+          flock /var/lock/localys-image-build.lock $COMPOSE build frontend
+
+          # Only what this environment uses: every backend signs in through the PROD Keycloak.
+          $COMPOSE up -d --no-deps backend frontend nginx
+          $COMPOSE stop keycloak db || true
+
+          $COMPOSE restart nginx'
         '''
       }
     }
@@ -78,11 +86,19 @@ pipeline {
           git checkout -B "$TARGET_BRANCH" "origin/$TARGET_BRANCH"
           git pull --ff-only origin "$TARGET_BRANCH"
 
-          APP_ENV_FILE="$ENV_FILE" HTTP_PORT="$HTTP_PORT_VALUE" HTTPS_PORT="$HTTPS_PORT_VALUE" \
-            docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d --build
+          export APP_ENV_FILE="$ENV_FILE" HTTP_PORT="$HTTP_PORT_VALUE" HTTPS_PORT="$HTTPS_PORT_VALUE"
+          COMPOSE="docker compose --env-file $ENV_FILE -f $COMPOSE_FILE"
 
-          APP_ENV_FILE="$ENV_FILE" HTTP_PORT="$HTTP_PORT_VALUE" HTTPS_PORT="$HTTPS_PORT_VALUE" \
-            docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" restart nginx'
+          # DEV, UAT, PROD and Jenkins share one VPS: building several images at once ran it out of
+          # memory (2026-12-28). One build at a time on the whole server, one image after the other.
+          flock /var/lock/localys-image-build.lock $COMPOSE build backend
+          flock /var/lock/localys-image-build.lock $COMPOSE build frontend
+
+          # Only what this environment uses: every backend signs in through the PROD Keycloak.
+          $COMPOSE up -d --no-deps db backend frontend nginx
+          $COMPOSE stop keycloak || true
+
+          $COMPOSE restart nginx'
         '''
       }
     }
@@ -118,11 +134,17 @@ pipeline {
           git checkout -B master origin/master
           git pull --ff-only origin master
 
-          APP_ENV_FILE="$ENV_FILE" HTTP_PORT="$HTTP_PORT_VALUE" HTTPS_PORT="$HTTPS_PORT_VALUE" \
-            docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d --build
+          export APP_ENV_FILE="$ENV_FILE" HTTP_PORT="$HTTP_PORT_VALUE" HTTPS_PORT="$HTTPS_PORT_VALUE"
+          COMPOSE="docker compose --env-file $ENV_FILE -f $COMPOSE_FILE"
 
-          APP_ENV_FILE="$ENV_FILE" HTTP_PORT="$HTTP_PORT_VALUE" HTTPS_PORT="$HTTPS_PORT_VALUE" \
-            docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" restart nginx'
+          # DEV, UAT, PROD and Jenkins share one VPS: building several images at once ran it out of
+          # memory (2026-12-28). One build at a time on the whole server, one image after the other.
+          flock /var/lock/localys-image-build.lock $COMPOSE build backend
+          flock /var/lock/localys-image-build.lock $COMPOSE build frontend
+
+          $COMPOSE up -d
+
+          $COMPOSE restart nginx'
         '''
       }
     }
