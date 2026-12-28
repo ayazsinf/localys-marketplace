@@ -1,13 +1,17 @@
-import {Component, Input, OnInit, output, Output} from '@angular/core';
-import {Product} from "../../modules/product.model";
-import {MatDialog} from "@angular/material/dialog";
-import {ProductQuickViewComponent} from "../product-quick-view/product-quick-view.component";
-import {CartService} from "../../service/cart.service";
-import {environment} from "../../../environments/environment";
-import {FavoritesService} from "../../service/favorites.service";
-import {Router} from "@angular/router";
-import {CurrentUserService} from "../../service/current-user.service";
-import { AuthService } from "../../service/auth.service";
+import { Component, Input, OnDestroy, OnInit, output } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
+import { Product } from '../../modules/product.model';
+import { ProductQuickViewComponent } from '../product-quick-view/product-quick-view.component';
+import { CartService } from '../../service/cart.service';
+import { resolveImageUrl } from '../../shared/image-url';
+import { FavoritesService } from '../../service/favorites.service';
+import { CurrentUserService } from '../../service/current-user.service';
+import { AuthService } from '../../service/auth.service';
+import { AuthDialogService } from '../../service/auth-dialog.service';
+import { slugify } from '../../service/seo.service';
+
+const ADDED_FEEDBACK_MS = 1500;
 
 @Component({
   selector: 'app-product-card',
@@ -15,53 +19,33 @@ import { AuthService } from "../../service/auth.service";
   templateUrl: './product-card.component.html',
   styleUrl: './product-card.component.scss',
 })
-export class ProductCardComponent implements OnInit {
+export class ProductCardComponent implements OnInit, OnDestroy {
   @Input() product!: Product;
-
-
 
   add = output<Product>();
 
-    constructor(private dialog: MatDialog,
-                private cartService: CartService,
-                private favoritesService: FavoritesService,
-                private router: Router,
-                private currentUserService: CurrentUserService,
-                private authService: AuthService) {
-    }
+  imageFailed = false;
+  isAdding = false;
+  /** Briefly true after a successful add, to show a check mark. */
+  justAdded = false;
+  private addedTimer?: ReturnType<typeof setTimeout>;
+
+  constructor(
+    private dialog: MatDialog,
+    private cartService: CartService,
+    private favoritesService: FavoritesService,
+    private router: Router,
+    private currentUserService: CurrentUserService,
+    private authService: AuthService,
+    private authDialogService: AuthDialogService
+  ) {}
+
   ngOnInit() {
-    this.product.rating=Math.floor(Math.random() * 5) + 1;
-    this.favoritesService.ensureFavoriteIds();
     if (this.authService.isAuthenticated) {
+      this.favoritesService.ensureFavoriteIds();
       this.currentUserService.ensureLoaded();
     }
   }
-  generateStars(rating: number ): string {
-    const maxStars = 5;
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 >= 0.5;
-
-    let result = '';
-
-    // Dolu yıldızlar
-    for (let i = 0; i < fullStars; i++) {
-      result += '★';
-    }
-
-    // Yarım yıldız
-    if (hasHalfStar) {
-      result += '☆'; // istersen burada özel bir ikon da kullanabilirsin
-    }
-
-    // Boş yıldızlar
-    const emptyStars = maxStars - fullStars - (hasHalfStar ? 1 : 0);
-    for (let i = 0; i < emptyStars; i++) {
-      result += '☆';
-    }
-
-    return result;
-  }
-
 
   addToCart(event?: Event) {
     event?.stopPropagation();
@@ -69,10 +53,26 @@ export class ProductCardComponent implements OnInit {
       this.currentUserService.ensureLoaded();
       return;
     }
-    if (this.isOwner()) {
+    if (this.isOwner() || this.isAdding) {
       return;
     }
-    this.cartService.add(this.product);
+    this.isAdding = true;
+    this.cartService.addToCart(this.product).subscribe({
+      next: () => {
+        this.isAdding = false;
+        this.justAdded = true;
+        clearTimeout(this.addedTimer);
+        this.addedTimer = setTimeout(() => this.justAdded = false, ADDED_FEEDBACK_MS);
+      },
+      // The cart service already shows the error next to the cart icon.
+      error: () => this.isAdding = false,
+      // Not signed in: the login dialog opened and nothing was added.
+      complete: () => this.isAdding = false
+    });
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.addedTimer);
   }
 
   openQuickView(product: Product, event?: Event) {
@@ -86,6 +86,14 @@ export class ProductCardComponent implements OnInit {
 
   toggleFavorite(event: Event) {
     event.stopPropagation();
+    if (!this.authService.isAuthenticated) {
+      this.authDialogService.openLogin().subscribe(authenticated => {
+        if (authenticated) {
+          this.favoritesService.ensureFavoriteIds();
+        }
+      });
+      return;
+    }
     if (this.authService.isAuthenticated && !this.currentUserService.userId) {
       this.currentUserService.ensureLoaded();
       return;
@@ -98,28 +106,25 @@ export class ProductCardComponent implements OnInit {
     });
   }
 
+  /** A real link (with the listing's slug) so search engines can follow it. */
+  get detailLink(): (string | number)[] {
+    return ['/products', this.product.id, slugify(this.product.name) || 'listing'];
+  }
+
   openDetails() {
-    this.router.navigate(['/products', this.product.id]);
+    this.router.navigate(this.detailLink);
+  }
+
+  imageUrl(): string {
+    return this.getImageUrl(this.product.imageUrls?.[0]);
   }
 
   getImageUrl(url?: string): string {
-    if (!url) {
-      return '';
-    }
-    const origin = window.location.origin;
-    if (url.startsWith(origin) && environment.apiUrl.startsWith('http')) {
-      return `${environment.apiUrl}${url.substring(origin.length)}`;
-    }
-    if (url.startsWith('http://') || url.startsWith('https://')) {
-      return url;
-    }
-    const normalized = url.startsWith('/') ? url : `/${url}`;
-    return `${environment.apiUrl}${normalized}`;
+    return resolveImageUrl(url);
   }
 
   isOwner(): boolean {
     const currentUserId = this.currentUserService.userId;
     return !!currentUserId && this.product.vendorUserId === currentUserId;
   }
-
 }

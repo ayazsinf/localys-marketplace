@@ -1,11 +1,14 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { CartItem, CartService } from '../../service/cart.service';
 import { AuthService } from '../../service/auth.service';
 import { AddressRequest, UserAddress, UserService } from '../../service/user.service';
 import { OrderService } from '../../service/order.service';
+import { TranslateService } from '@ngx-translate/core';
+import { getDefaultCountryForLanguage } from '../../shared/market';
+import { AuthDialogService } from '../../service/auth-dialog.service';
 
 @Component({
   selector: 'app-checkout',
@@ -37,15 +40,16 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     city: string;
   }> = [];
   isSearchingLocation = false;
+  // Display only: the charged price comes from the backend ShippingMethod enum, keep them in sync.
   shippingOptions = [
-    { id: 'mondial', label: 'Mondial Relay (3-5 days)', price: 4.9 },
-    { id: 'chronopost', label: 'Chronopost (1-2 days)', price: 8.9 },
-    { id: 'colissimo', label: 'Colissimo (2-3 days)', price: 6.5 }
+    { id: 'mondial', labelKey: 'CHECKOUT.SHIPPING_MONDIAL', price: 4.9 },
+    { id: 'chronopost', labelKey: 'CHECKOUT.SHIPPING_CHRONOPOST', price: 8.9 },
+    { id: 'colissimo', labelKey: 'CHECKOUT.SHIPPING_COLISSIMO', price: 6.5 }
   ];
   paymentOptions = [
-    { id: 'stripe', label: 'Credit/Debit Card (Stripe)' },
-    { id: 'paypal', label: 'PayPal' },
-    { id: 'apple', label: 'Apple Pay' }
+    { id: 'stripe', labelKey: 'CHECKOUT.PAYMENT_CARD' },
+    { id: 'paypal', labelKey: 'CHECKOUT.PAYMENT_PAYPAL' },
+    { id: 'apple', labelKey: 'CHECKOUT.PAYMENT_APPLE' }
   ];
   selectedShippingId = '';
   selectedPaymentId = '';
@@ -57,14 +61,30 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   constructor(
     private cartService: CartService,
     private route: ActivatedRoute,
+    private router: Router,
     private cdr: ChangeDetectorRef,
     public authService: AuthService,
     private userService: UserService,
     private orderService: OrderService,
-    private http: HttpClient
-  ) {}
+    private http: HttpClient,
+    private translateService: TranslateService,
+    private authDialogService: AuthDialogService
+  ) {
+    this.newAddress.country = getDefaultCountryForLanguage(
+      this.translateService.currentLang || this.translateService.getDefaultLang()
+    );
+  }
 
   ngOnInit(): void {
+    // Stripe redirects back here; hand over to the order page, which tracks the payment status.
+    const returnParams = this.route.snapshot.queryParamMap;
+    const returnedOrderId = Number(returnParams.get('orderId'));
+    if (returnedOrderId > 0 && (returnParams.get('success') === 'true' || returnParams.get('canceled') === 'true')) {
+      const outcome = returnParams.get('success') === 'true' ? { paid: 1 } : { canceled: 1 };
+      this.router.navigate(['/orders', returnedOrderId], { queryParams: outcome, replaceUrl: true });
+      return;
+    }
+
     const paramsSub = this.route.queryParamMap.subscribe(params => {
       const raw = params.get('items') || '';
       this.selectedIds = raw
@@ -74,7 +94,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     });
     this.subscriptions.add(paramsSub);
 
-    const itemsSub = this.cartService.items$.subscribe(items => {
+    const itemsSub = this.cartService.items$.subscribe(allItems => {
+      const items = allItems.filter(item => item.availability === 'AVAILABLE');
       if (this.selectedIds.length === 0) {
         this.items = items;
       } else {
@@ -122,11 +143,19 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   login(): void {
-    this.authService.login().subscribe();
+    this.authDialogService.openLogin().subscribe(authenticated => {
+      if (authenticated) {
+        this.loadAddresses();
+      }
+    });
   }
 
   register(): void {
-    this.authService.register().subscribe();
+    this.authDialogService.openRegister().subscribe(authenticated => {
+      if (authenticated) {
+        this.loadAddresses();
+      }
+    });
   }
 
   selectExistingAddress(id: number): void {
@@ -216,7 +245,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     }
     if (!this.canPlaceOrder()) {
       if (this.selectedPaymentId && this.selectedPaymentId !== 'stripe') {
-        this.orderError = 'This payment method is not available yet. Please select card payment.';
+        this.orderError = this.translateService.instant('CHECKOUT.ERROR_PAYMENT_UNAVAILABLE');
       }
       return;
     }
@@ -246,7 +275,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           this.submitOrder();
         },
         error: () => {
-          this.orderError = 'Unable to save the address. Please try again.';
+          this.orderError = this.translateService.instant('CHECKOUT.ERROR_SAVE_ADDRESS');
           this.isSubmitting = false;
         }
       });
@@ -264,23 +293,22 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       productIds,
       addressId: this.selectedAddressId,
       shippingMethod: this.selectedShippingId,
-      shippingPrice: this.getShippingPrice(),
       paymentMethod: 'STRIPE'
     }).subscribe({
       next: response => {
-        this.orderStatus = 'Redirecting to payment...';
+        this.orderStatus = this.translateService.instant('CHECKOUT.REDIRECTING');
         this.orderService.createStripeCheckout(response.id).subscribe({
           next: checkout => {
             window.location.href = checkout.checkoutUrl;
           },
           error: () => {
-            this.orderError = 'Unable to start payment. Please try again.';
+            this.orderError = this.translateService.instant('CHECKOUT.ERROR_START_PAYMENT');
             this.isSubmitting = false;
           }
         });
       },
       error: () => {
-        this.orderError = 'Unable to create your order. Please try again.';
+        this.orderError = this.translateService.instant('CHECKOUT.ERROR_CREATE_ORDER');
         this.isSubmitting = false;
       }
     });
@@ -293,5 +321,19 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       && this.newAddress.city
       && this.newAddress.postalCode
       && this.newAddress.country);
+  }
+
+  private loadAddresses(): void {
+    const profileSub = this.userService.getMe().subscribe({
+      next: profile => {
+        this.addresses = profile.addresses || [];
+        const defaultAddress = this.addresses.find(address => address.defaultShipping)
+          || this.addresses[0]
+          || null;
+        this.selectedAddressId = defaultAddress ? defaultAddress.id : null;
+        this.cdr.detectChanges();
+      }
+    });
+    this.subscriptions.add(profileSub);
   }
 }

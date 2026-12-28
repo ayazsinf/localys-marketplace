@@ -9,6 +9,7 @@ public record ProductDetailDto(
         String name,
         String description,
         BigDecimal price,
+        String country,
         String currency,
         int stockQty,
         boolean active,
@@ -24,6 +25,14 @@ public record ProductDetailDto(
         OffsetDateTime createdAt,
         String locationText,
         Double latitude,
-        Double longitude
+        Double longitude,
+        double vendorRating,
+        long vendorReviewCount,
+        String condition,
+        boolean handDelivery,
+        boolean shippingAvailable,
+        boolean sellerAway,
+        String sellerAwayMessage,
+        boolean sellerEmailVerified
 ) {
 }

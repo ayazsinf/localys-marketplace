@@ -21,12 +21,20 @@
           *ngFor="let conversation of filteredConversations; trackBy: trackByConversation"
           [class.is-active]="conversation.id === selectedConversationId"
           (click)="selectConversation(conversation)">
-          <div class="avatar">{{ conversation.name.charAt(0) }}</div>
+          <img
+            *ngIf="conversation.productImageUrl; else letterAvatar"
+            class="avatar product-thumb"
+            [src]="conversation.productImageUrl"
+            [alt]="conversation.productName || ''" />
+          <ng-template #letterAvatar>
+            <div class="avatar">{{ conversation.name.charAt(0) }}</div>
+          </ng-template>
           <div class="thread-body">
             <div class="thread-top">
               <h3>{{ conversation.name }}</h3>
               <span class="time">{{ conversation.lastTime }}</span>
             </div>
+            <p class="thread-product" *ngIf="conversation.productName">{{ conversation.productName }}</p>
             <p class="preview">{{ conversation.lastMessage }}</p>
           </div>
           <span class="badge" *ngIf="conversation.unreadCount">{{ conversation.unreadCount }}</span>
@@ -39,7 +47,17 @@
         <header class="panel-header">
           <div>
             <h2>{{ selectedConversation?.name }}</h2>
+            <a
+              *ngIf="selectedConversation?.productId"
+              class="panel-product"
+              [routerLink]="['/products', selectedConversation?.productId]">
+              {{ 'MESSAGES.LISTING_LABEL' | translate }}: {{ selectedConversation?.productName }}
+            </a>
           </div>
+          <button type="button" class="block-btn" *ngIf="selectedConversation?.otherUserId"
+                  [disabled]="isBlockBusy" (click)="toggleBlock()">
+            {{ (selectedConversation?.blockedByMe ? 'BLOCK.UNBLOCK' : 'BLOCK.BLOCK') | translate }}
+          </button>
         </header>
 
         <div class="messages-scroll">
@@ -48,16 +66,38 @@
             *ngFor="let message of selectedConversation?.messages; trackBy: trackByMessage"
               [class.me]="message.fromMe">
             <div class="bubble">
-              <p>{{ message.text }}</p>
+              <a *ngIf="message.imageUrl" class="message-image" [href]="imageSrc(message.imageUrl)" target="_blank" rel="noopener">
+                <img [src]="imageSrc(message.imageUrl)" [alt]="'MESSAGES.PHOTO' | translate" loading="lazy" />
+              </a>
+              <p *ngIf="message.text">{{ message.text }}</p>
               <span class="timestamp">{{ message.timestamp }}</span>
             </div>
+            <span class="seen" *ngIf="message.id === lastSeenMessageId">{{ 'MESSAGES.SEEN' | translate }}</span>
+            <p class="safety-warning" *ngIf="message.safetyWarning && !message.fromMe" role="note">
+              ⚠️ {{ ('SAFETY.' + message.safetyWarning) | translate }}
+            </p>
           </div>
         </div>
 
-        <div class="composer">
+        <p class="typing" *ngIf="otherTyping" aria-live="polite">
+          {{ 'MESSAGES.TYPING' | translate: { name: selectedConversation?.name } }}
+        </p>
+        <p class="blocked-banner" *ngIf="selectedConversation?.blocked">
+          {{ (selectedConversation?.blockedByMe ? 'BLOCK.BANNER_BY_ME' : 'BLOCK.BANNER') | translate }}
+        </p>
+        <p class="send-error" *ngIf="sendError">{{ sendError | translate }}</p>
+        <div class="composer" *ngIf="!selectedConversation?.blocked">
+          <label class="photo-btn" [class.is-busy]="isSendingImage" [attr.aria-label]="'MESSAGES.SEND_PHOTO' | translate"
+                 [title]="'MESSAGES.SEND_PHOTO' | translate">
+            📷
+            <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden
+                   [disabled]="isSendingImage" (change)="onImageSelected($event)" />
+          </label>
           <input
             type="text"
-            [(ngModel)]="draftMessage"
+            [ngModel]="draftMessage"
+            (ngModelChange)="onDraftChange($event)"
+            (keydown.enter)="sendMessage()"
             [placeholder]="'MESSAGES.NEW_MESSAGE_PLACEHOLDER' | translate" />
           <button class="primary-btn" type="button" (click)="sendMessage()">
             {{ 'MESSAGES.SEND' | translate }}

@@ -31,18 +31,47 @@
     </div>
 
     <div class="detail-info">
-      <div class="seller-line">
-        <span>{{ 'PRODUCT.SELLER' | translate }}:</span>
-        <strong>{{ product.vendorShopName || product.vendorDisplayName || ('PRODUCT.SELLER_UNKNOWN' | translate) }}</strong>
-      </div>
+      <a class="seller-card" *ngIf="product.vendorUserId; else unknownSeller" [routerLink]="['/users', product.vendorUserId]">
+        <span class="seller-avatar" aria-hidden="true">{{ sellerInitial }}</span>
+        <span class="seller-meta">
+          <strong>{{ sellerName }}
+            <span class="verified-badge" *ngIf="product.sellerEmailVerified" [title]="'BADGES.EMAIL_VERIFIED' | translate">✓</span>
+          </strong>
+          <span class="seller-rating" *ngIf="product.vendorReviewCount; else noReviews">
+            <span class="stars" aria-hidden="true">★</span>
+            {{ product.vendorRating }}
+            <span class="subtle">({{ 'REVIEWS.COUNT' | translate: { count: product.vendorReviewCount } }})</span>
+          </span>
+          <ng-template #noReviews>
+            <span class="seller-rating subtle">{{ 'REVIEWS.NONE_YET' | translate }}</span>
+          </ng-template>
+        </span>
+        <span class="seller-link">{{ 'PROFILE_PUBLIC.VIEW_PROFILE' | translate }} ›</span>
+      </a>
+      <ng-template #unknownSeller>
+        <div class="seller-line">{{ 'PRODUCT.SELLER' | translate }}: {{ 'PRODUCT.SELLER_UNKNOWN' | translate }}</div>
+      </ng-template>
       <h1>{{ product.name }}</h1>
-      <p class="sku">SKU: {{ product.sku }}</p>
-      <p class="price">{{ product.price | currency:product.currency }}</p>
+      <p class="sku">{{ 'PRODUCT.SKU' | translate }}: {{ product.sku }}</p>
+      <p class="price">{{ product.price | currencyDisplay:product.currency }}</p>
 
       <div class="meta">
         <span>{{ 'PRODUCT.IN_STOCK' | translate }}: {{ product.stockQty }}</span>
-        <span *ngIf="product.categoryName">{{ product.categoryName }}</span>
+        <span *ngIf="product.categoryName">{{ product.categoryName | categoryDisplay }}</span>
         <span *ngIf="product.brand">{{ product.brand }}</span>
+        <span *ngIf="product.condition">{{ ('CONDITION.' + product.condition) | translate }}</span>
+      </div>
+
+      <div class="delivery-options">
+        <span class="delivery-option" *ngIf="product.handDelivery">🤝 {{ 'DELIVERY.HAND' | translate }}</span>
+        <span class="delivery-option" *ngIf="product.shippingAvailable">📦 {{ 'DELIVERY.SHIPPING' | translate }}</span>
+      </div>
+      <p class="protection-note" *ngIf="product.shippingAvailable">🛡️ {{ 'PROTECTION.PRODUCT_NOTE' | translate }}</p>
+      <p class="hand-only-note" *ngIf="!product.shippingAvailable">{{ 'DELIVERY.HAND_ONLY_NOTE' | translate }}</p>
+
+      <div class="away-banner" *ngIf="product.sellerAway" role="status">
+        <strong>{{ 'VACATION.SELLER_AWAY' | translate }}</strong>
+        <span *ngIf="product.sellerAwayMessage">{{ product.sellerAwayMessage }}</span>
       </div>
 
       <div class="actions">
@@ -53,16 +82,83 @@
           class="ghost-btn"
           type="button"
           (click)="addToCart()"
-          [disabled]="isOwner() || !product?.active">
+          [disabled]="isOwner() || !product?.active || !product?.shippingAvailable || product?.sellerAway">
           {{ 'PRODUCT.ADD_TO_CART' | translate }}
         </button>
         <button
           class="ghost-btn"
           type="button"
           (click)="buyNow()"
-          [disabled]="isOwner() || !product?.active">
+          [disabled]="isOwner() || !product?.active || !product?.shippingAvailable || product?.sellerAway">
           {{ 'PRODUCT.BUY_NOW' | translate }}
         </button>
+      </div>
+
+      <p class="report-error" *ngIf="contactError">{{ contactError | translate }}</p>
+
+      <div class="offer-block" *ngIf="!isOwner() && product.active && !product.sellerAway">
+        <ng-container *ngIf="myOffer; else makeOffer">
+          <p class="offer-status">
+            {{ ('OFFERS.MY_STATUS_' + myOffer.status) | translate: { amount: (myOffer.amount | currencyDisplay: myOffer.currency) } }}
+          </p>
+          <button type="button" class="primary-btn" *ngIf="myOffer.status === 'ACCEPTED' && product.shippingAvailable"
+                  [disabled]="isOfferBusy" (click)="buyWithOffer()">
+            {{ 'OFFERS.BUY_AT' | translate: { amount: (myOffer.amount | currencyDisplay: myOffer.currency) } }}
+          </button>
+          <a routerLink="/offers" [queryParams]="{ tab: 'sent' }" class="offer-link">{{ 'OFFERS.SEE_ALL' | translate }}</a>
+        </ng-container>
+        <ng-template #makeOffer>
+          <button type="button" class="ghost-btn" *ngIf="!isOfferFormOpen" (click)="openOfferForm()">
+            {{ 'OFFERS.MAKE' | translate }}
+          </button>
+          <form class="offer-form" *ngIf="isOfferFormOpen" (ngSubmit)="submitOffer()">
+            <label>
+              <span>{{ 'OFFERS.YOUR_PRICE' | translate }} ({{ product.currency }})</span>
+              <input type="number" name="offerAmount" step="0.01" [min]="minimumOffer" [max]="product.price" [(ngModel)]="offerAmount" />
+              <small class="offer-hint">{{ 'OFFERS.MIN_HINT' | translate: { amount: (minimumOffer | currencyDisplay: product.currency) } }}</small>
+            </label>
+            <div class="offer-actions">
+              <button type="button" class="ghost-btn" (click)="isOfferFormOpen = false">{{ 'REPORT.CANCEL' | translate }}</button>
+              <button type="submit" class="primary-btn" [disabled]="isOfferBusy || !(offerAmount >= minimumOffer && offerAmount < product.price)">
+                {{ 'OFFERS.SEND' | translate }}
+              </button>
+            </div>
+          </form>
+        </ng-template>
+        <p class="report-error" *ngIf="offerError">{{ offerError | translate }}</p>
+      </div>
+
+      <div class="report-block" *ngIf="!isOwner()">
+        <p class="report-done" *ngIf="reportSent">{{ 'REPORT.THANKS' | translate }}</p>
+        <button type="button" class="link-btn" *ngIf="!reportSent && !isReportOpen" (click)="openReport()">
+          {{ 'REPORT.OPEN' | translate }}
+        </button>
+        <form class="report-form" *ngIf="isReportOpen" (ngSubmit)="submitReport()">
+          <label>
+            <span>{{ 'REPORT.REASON' | translate }}</span>
+            <select name="reportReason" [(ngModel)]="reportReason" required>
+              <option *ngFor="let reason of reportReasons" [ngValue]="reason">
+                {{ ('REPORT.REASON_' + reason) | translate }}
+              </option>
+            </select>
+          </label>
+          <textarea
+            name="reportDetails"
+            rows="3"
+            maxlength="1000"
+            [(ngModel)]="reportDetails"
+            [placeholder]="(reportReason === 'OTHER' ? 'REPORT.DETAILS_REQUIRED' : 'REPORT.DETAILS_OPTIONAL') | translate"></textarea>
+          <p class="report-error" *ngIf="reportError">{{ reportError | translate }}</p>
+          <div class="report-actions">
+            <button type="button" class="ghost-btn" (click)="isReportOpen = false">{{ 'REPORT.CANCEL' | translate }}</button>
+            <button
+              type="submit"
+              class="primary-btn"
+              [disabled]="isReporting || (reportReason === 'OTHER' && !reportDetails.trim())">
+              {{ 'REPORT.SUBMIT' | translate }}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

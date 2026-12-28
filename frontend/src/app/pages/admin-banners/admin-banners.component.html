@@ -1,0 +1,105 @@
+<section class="admin-page">
+  <header>
+    <h1>{{ 'ADMIN_BANNERS.TITLE' | translate }}</h1>
+    <p>{{ 'ADMIN_BANNERS.SUBTITLE' | translate }}</p>
+  </header>
+
+  <form class="banner-form" (ngSubmit)="save(fileInput)">
+    <h2>{{ (editingId === null ? 'ADMIN_BANNERS.ADD' : 'ADMIN_BANNERS.EDIT') | translate }}</h2>
+
+    <div class="image-field">
+      <div class="image-preview">
+        @if (previewUrl) {
+          <img [src]="previewUrl" alt="">
+        } @else if (editingId !== null) {
+          @for (banner of banners; track banner.id) {
+            @if (banner.id === editingId) {
+              <img [src]="imageUrl(banner)" alt="">
+            }
+          }
+        } @else {
+          <span>{{ 'ADMIN_BANNERS.SIZE_HINT' | translate }}</span>
+        }
+      </div>
+      <label class="file-button">
+        <span class="material-icons" aria-hidden="true">upload</span>
+        {{ (editingId === null ? 'ADMIN_BANNERS.CHOOSE_IMAGE' : 'ADMIN_BANNERS.REPLACE_IMAGE') | translate }}
+        <input #fileInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" (change)="onImageSelected($event)">
+      </label>
+    </div>
+
+    <div class="fields">
+      <label class="field field--wide">
+        <span>{{ 'ADMIN_BANNERS.FIELD_TITLE' | translate }}</span>
+        <input name="title" maxlength="120" required [(ngModel)]="form.title">
+        <small>{{ 'ADMIN_BANNERS.FIELD_TITLE_HINT' | translate }}</small>
+      </label>
+      <label class="field field--wide">
+        <span>{{ 'ADMIN_BANNERS.FIELD_LINK' | translate }}</span>
+        <input name="linkUrl" maxlength="500" placeholder="/about" [(ngModel)]="form.linkUrl">
+        <small>{{ 'ADMIN_BANNERS.FIELD_LINK_HINT' | translate }}</small>
+      </label>
+      <label class="field">
+        <span>{{ 'ADMIN_BANNERS.FIELD_START' | translate }}</span>
+        <input name="startsAt" type="datetime-local" [(ngModel)]="form.startsAt">
+      </label>
+      <label class="field">
+        <span>{{ 'ADMIN_BANNERS.FIELD_END' | translate }}</span>
+        <input name="endsAt" type="datetime-local" [(ngModel)]="form.endsAt">
+      </label>
+      <label class="field field--small">
+        <span>{{ 'ADMIN_BANNERS.FIELD_ORDER' | translate }}</span>
+        <input name="sortOrder" type="number" [(ngModel)]="form.sortOrder">
+      </label>
+      <label class="checkbox">
+        <input name="active" type="checkbox" [(ngModel)]="form.active">
+        {{ 'ADMIN_BANNERS.FIELD_ACTIVE' | translate }}
+      </label>
+    </div>
+
+    <p class="status error" *ngIf="errorMessage">{{ errorMessage | translate }}</p>
+
+    <div class="form-actions">
+      @if (editingId !== null) {
+        <button type="button" class="secondary" (click)="resetForm(fileInput)">{{ 'REPORT.CANCEL' | translate }}</button>
+      }
+      <button type="submit" class="primary" [disabled]="!canSave()">
+        {{ (editingId === null ? 'ADMIN_BANNERS.ADD' : 'ADMIN_BANNERS.SAVE') | translate }}
+      </button>
+    </div>
+  </form>
+
+  <p class="status" *ngIf="isLoading">{{ 'ADMIN_BANNERS.LOADING' | translate }}</p>
+
+  <div class="banner-list" *ngIf="!isLoading">
+    @for (banner of banners; track banner.id) {
+      <article class="banner-row" [class.is-editing]="banner.id === editingId">
+        <img [src]="imageUrl(banner)" [alt]="banner.title">
+        <div class="banner-info">
+          <div class="banner-heading">
+            <h3>{{ banner.title }}</h3>
+            <span class="state" [attr.data-state]="state(banner)">{{ ('ADMIN_BANNERS.STATE_' + state(banner)) | translate }}</span>
+          </div>
+          <p class="meta">
+            #{{ banner.sortOrder }}
+            @if (banner.linkUrl) { · {{ banner.linkUrl }} }
+          </p>
+          @if (banner.startsAt || banner.endsAt) {
+            <p class="meta">
+              {{ banner.startsAt ? (banner.startsAt | date:'short') : '…' }} → {{ banner.endsAt ? (banner.endsAt | date:'short') : '…' }}
+            </p>
+          }
+        </div>
+        <div class="row-actions">
+          <button type="button" class="secondary" (click)="edit(banner)">{{ 'ADMIN_BANNERS.EDIT' | translate }}</button>
+          <button type="button" class="danger" [disabled]="processingId === banner.id"
+                  (click)="remove(banner)">
+            {{ 'ADMIN_BANNERS.DELETE' | translate }}
+          </button>
+        </div>
+      </article>
+    } @empty {
+      <p class="empty">{{ 'ADMIN_BANNERS.EMPTY' | translate }}</p>
+    }
+  </div>
+</section>

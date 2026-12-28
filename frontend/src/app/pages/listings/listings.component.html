@@ -14,131 +14,17 @@
     </button>
   </div>
 
-  <div class="account-card form-card" *ngIf="isFormOpen">
-    <div class="form-header">
-      <h2>
-        {{ editingId ? ('LISTINGS.EDIT_TITLE' | translate) : ('LISTINGS.NEW_TITLE' | translate) }}
-      </h2>
-      <button class="ghost-btn" type="button" (click)="cancelForm()">
-        {{ 'COMMON.CANCEL' | translate }}
-      </button>
-    </div>
+  <div class="published-notice" *ngIf="boostNotice">
+    {{ (boostNotice === 'success' ? 'BOOST.PAID' : 'BOOST.CANCELED') | translate }}
+  </div>
 
-    <div class="form-grid">
-      <label>
-        <span>{{ 'LISTINGS.FIELD_NAME' | translate }}</span>
-        <input type="text" [(ngModel)]="form.name" />
-      </label>
-      <label>
-        <span>{{ 'LISTINGS.FIELD_SKU' | translate }}</span>
-        <input type="text" [(ngModel)]="form.sku" />
-      </label>
-      <label>
-        <span>{{ 'LISTINGS.FIELD_PRICE' | translate }}</span>
-        <input type="number" min="0" step="0.01" [(ngModel)]="form.price" />
-      </label>
-      <label>
-        <span>{{ 'LISTINGS.FIELD_CURRENCY' | translate }}</span>
-        <input type="text" maxlength="3" [(ngModel)]="form.currency" />
-      </label>
-      <label>
-        <span>{{ 'LISTINGS.FIELD_CATEGORY' | translate }}</span>
-        <select [(ngModel)]="selectedParentId" (ngModelChange)="onParentCategoryChange($event)">
-          <option [ngValue]="null">{{ 'LISTINGS.FIELD_CATEGORY_PLACEHOLDER' | translate }}</option>
-          <option *ngFor="let category of categories" [ngValue]="category.id">{{ category.name }}</option>
-        </select>
-      </label>
-
-      <label>
-        <span>{{ 'LISTINGS.FIELD_SUBCATEGORY' | translate }}</span>
-        <select [(ngModel)]="form.categoryId" [disabled]="!selectedParentId">
-          <option [ngValue]="null">{{ 'LISTINGS.FIELD_SUBCATEGORY_PLACEHOLDER' | translate }}</option>
-          <option *ngFor="let sub of subcategories" [ngValue]="sub.id">{{ sub.name }}</option>
-        </select>
-      </label>
-      <label>
-        <span>{{ 'LISTINGS.FIELD_STOCK' | translate }}</span>
-        <input type="number" min="0" [(ngModel)]="form.stockQty" />
-      </label>
-      <label>
-        <span>{{ 'LISTINGS.FIELD_BRAND' | translate }}</span>
-        <input type="text" [(ngModel)]="form.brand" />
-      </label>
-      <label>
-        <span>{{ 'LISTINGS.FIELD_LOCATION_SEARCH' | translate }}</span>
-        <input
-          type="text"
-          [value]="locationQuery"
-          (input)="searchLocation($any($event.target).value)"
-          autocomplete="off"
-        />
-        <div class="location-results" *ngIf="locationResults.length">
-          <button
-            type="button"
-            class="location-result"
-            *ngFor="let result of locationResults"
-            (click)="selectLocation(result)">
-            {{ result.label }}
-          </button>
-        </div>
-      </label>
-      <label>
-        <span>{{ 'LISTINGS.FIELD_LOCATION' | translate }}</span>
-        <input type="text" [(ngModel)]="form.locationText" />
-      </label>
-      <label>
-        <span>{{ 'LISTINGS.FIELD_LATITUDE' | translate }}</span>
-        <input
-          type="number"
-          step="0.000001"
-          [ngModel]="form.latitude"
-          (ngModelChange)="onLatitudeChange($event)"
-        />
-      </label>
-      <label>
-        <span>{{ 'LISTINGS.FIELD_LONGITUDE' | translate }}</span>
-        <input
-          type="number"
-          step="0.000001"
-          [ngModel]="form.longitude"
-          (ngModelChange)="onLongitudeChange($event)"
-        />
-      </label>
-      <div class="full">
-        <div id="listing-location-map" class="listing-map"></div>
-      </div>
-      <label class="full">
-        <span>{{ 'LISTINGS.FIELD_DESCRIPTION' | translate }}</span>
-        <textarea rows="3" [(ngModel)]="form.description"></textarea>
-      </label>
-      <div class="full image-uploader">
-        <span class="label">{{ 'LISTINGS.FIELD_IMAGES' | translate }}</span>
-        <input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="onImagesSelected($event)" />
-        <p class="hint">{{ 'LISTINGS.FIELD_IMAGES_HINT' | translate }}</p>
-        <div class="image-previews" *ngIf="imagePreviews.length > 0">
-          <div class="preview" *ngFor="let preview of imagePreviews; let idx = index">
-            <img [src]="preview" alt="Listing preview" />
-            <button type="button" class="ghost-btn" (click)="removeImage(idx)">
-              {{ 'LISTINGS.REMOVE_IMAGE' | translate }}
-            </button>
-          </div>
-        </div>
-      </div>
-      <label class="toggle">
-        <input type="checkbox" [(ngModel)]="form.active" />
-        <span>{{ 'LISTINGS.FIELD_ACTIVE' | translate }}</span>
-      </label>
-    </div>
-
-    <div class="form-actions">
-      <button class="primary-btn" type="button" (click)="saveListing()" [disabled]="isSaving">
-        {{ 'COMMON.SAVE' | translate }}
-      </button>
-    </div>
+  <div class="published-notice" *ngIf="publishedNotice">
+    {{ (publishedNotice === 'created' ? 'WIZARD.PUBLISHED_CREATED' : 'WIZARD.PUBLISHED_UPDATED') | translate }}
   </div>
 
   <div class="listings-grid" *ngIf="!isLoading">
-    <div class="account-card listing-card" *ngFor="let listing of listings">
+    <div class="account-card listing-card" *ngFor="let listing of listings"
+         [class.listing-card--expired]="isExpired(listing)">
       <div class="listing-image" *ngIf="listing.imageUrls?.length">
         <img [src]="getImageUrl(listing.imageUrls[0])" [alt]="listing.name" />
       </div>
@@ -151,10 +37,27 @@
           {{ listing.active ? ('LISTINGS.STATUS_ACTIVE' | translate) : ('LISTINGS.STATUS_INACTIVE' | translate) }}
         </span>
       </div>
+      <p class="removal-reason" *ngIf="!listing.active && listing.removalReason">
+        {{ 'LISTINGS.REMOVED_REASON' | translate }}:
+        {{ ('LISTINGS.REMOVAL_' + listing.removalReason) | translate }}
+      </p>
+      <div
+        class="moderation-status"
+        [class.moderation-status--approved]="listing.moderationStatus === 'APPROVED'"
+        [class.moderation-status--rejected]="listing.moderationStatus === 'REJECTED'">
+        {{ ('LISTINGS.MODERATION_' + listing.moderationStatus) | translate }}
+      </div>
+      <p class="rejection-reason" *ngIf="listing.moderationStatus === 'REJECTED' && listing.moderationReason">
+        {{ 'LISTINGS.REJECTION_REASON' | translate }}: {{ listing.moderationReason }}
+      </p>
       <div class="listing-meta">
         <div>
           <span>{{ 'LISTINGS.LABEL_PRICE' | translate }}</span>
-          <strong>{{ listing.price }} {{ listing.currency }}</strong>
+          <strong>{{ listing.price | currencyDisplay:listing.currency }}</strong>
+        </div>
+        <div>
+          <span>{{ 'PROFILE.ADDRESS_COUNTRY' | translate }}</span>
+          <strong>{{ listing.country }}</strong>
         </div>
         <div>
           <span>{{ 'LISTINGS.LABEL_STOCK' | translate }}</span>
@@ -164,20 +67,87 @@
           <span>{{ 'LISTINGS.LABEL_BRAND' | translate }}</span>
           <strong>{{ listing.brand }}</strong>
         </div>
+        <div>
+          <span>{{ 'LISTINGS.LABEL_EXPIRES_AT' | translate }}</span>
+          <strong>{{ listing.expiresAt | date:'mediumDate' }}</strong>
+        </div>
+      </div>
+      <div class="listing-badges">
+        <span class="pill featured" *ngIf="isBoosted(listing)">
+          ⭐ {{ 'BOOST.FEATURED_UNTIL' | translate: { date: (listing.boostedUntil | date: 'mediumDate') } }}
+        </span>
+        <span class="pill" *ngIf="listing.condition">{{ ('CONDITION.' + listing.condition) | translate }}</span>
+        <span class="pill" *ngIf="listing.handDelivery">{{ 'DELIVERY.HAND' | translate }}</span>
+        <span class="pill" *ngIf="listing.shippingAvailable">{{ 'DELIVERY.SHIPPING' | translate }}</span>
       </div>
       <p class="listing-desc" *ngIf="listing.description">{{ listing.description }}</p>
+      <ul class="listing-stats" [attr.aria-label]="'STATS.LABEL' | translate">
+        <li [title]="'STATS.VIEWS' | translate">👁 {{ listing.viewCount ?? 0 }} <span>{{ 'STATS.VIEWS' | translate }}</span></li>
+        <li [title]="'STATS.FAVORITES' | translate">♥ {{ listing.favoriteCount ?? 0 }} <span>{{ 'STATS.FAVORITES' | translate }}</span></li>
+        <li [title]="'STATS.MESSAGES' | translate">💬 {{ listing.conversationCount ?? 0 }} <span>{{ 'STATS.MESSAGES' | translate }}</span></li>
+        <li [title]="'STATS.OFFERS' | translate">
+          <a routerLink="/offers" [queryParams]="{ tab: 'received' }">🏷 {{ listing.openOfferCount ?? 0 }} <span>{{ 'STATS.OFFERS' | translate }}</span></a>
+        </li>
+      </ul>
       <div class="listing-actions">
-        <button class="ghost-btn" type="button" (click)="openEditListing(listing)">
-          {{ 'LISTINGS.EDIT' | translate }}
+        <button class="primary-btn action-wide" type="button" *ngIf="isExpired(listing)"
+                [disabled]="isSaving" (click)="reactivate(listing)"
+                [title]="'LISTINGS.REACTIVATE_HINT' | translate">
+          ↻ {{ 'LISTINGS.REACTIVATE' | translate }}
         </button>
-        <button class="danger-btn" type="button" (click)="deleteListing(listing)" [disabled]="isSaving">
-          {{ 'LISTINGS.DELETE' | translate }}
+        <button class="ghost-btn boost-btn action-wide" type="button" *ngIf="isOnline(listing) && boostOffer"
+                [disabled]="boostingId !== null" (click)="boost(listing)"
+                [title]="'BOOST.HINT' | translate: { days: boostOffer.days }">
+          ⭐ {{ (isBoosted(listing) ? 'BOOST.EXTEND' : 'BOOST.BUTTON') | translate: { price: (boostOffer.price | currencyDisplay: boostOffer.currency), days: boostOffer.days } }}
         </button>
+        <div class="action-row">
+          <button class="ghost-btn" type="button" (click)="openEditListing(listing)"
+                  [title]="'LISTINGS.EDIT' | translate">
+            {{ 'LISTINGS.EDIT' | translate }}
+          </button>
+          <button class="ghost-btn" type="button" *ngIf="isOnline(listing)"
+                  [disabled]="isSaving || !canRenew(listing)" (click)="renew(listing)"
+                  [title]="canRenew(listing) ? ('STATS.RENEW_HINT' | translate) : ('STATS.RENEW_AFTER' | translate: { date: (listing.renewableAt | date: 'mediumDate') })">
+            {{ 'STATS.RENEW' | translate }}
+          </button>
+          <button class="danger-btn" type="button" *ngIf="listing.active"
+                  [disabled]="isSaving" (click)="openRemoveListing(listing)"
+                  [title]="'LISTINGS.DELETE' | translate">
+            {{ 'LISTINGS.DELETE' | translate }}
+          </button>
+        </div>
       </div>
     </div>
 
     <div class="account-card empty-card" *ngIf="listings.length === 0">
       <p>{{ 'LISTINGS.EMPTY' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="remove-panel" *ngIf="pendingRemovalListing">
+    <div class="remove-dialog">
+      <h2>{{ 'LISTINGS.REMOVE_TITLE' | translate }}</h2>
+      <p>{{ 'LISTINGS.REMOVE_SUBTITLE' | translate:{ name: pendingRemovalListing.name } }}</p>
+      <label>
+        <span>{{ 'LISTINGS.REMOVE_REASON_LABEL' | translate }}</span>
+        <select [(ngModel)]="removalReason">
+          <option *ngFor="let option of removalOptions" [ngValue]="option.value">
+            {{ option.labelKey | translate }}
+          </option>
+        </select>
+      </label>
+      <label>
+        <span>{{ 'LISTINGS.REMOVE_NOTE_LABEL' | translate }}</span>
+        <textarea rows="3" [(ngModel)]="removalNote"></textarea>
+      </label>
+      <div class="remove-actions">
+        <button class="ghost-btn" type="button" (click)="cancelRemoveListing()" [disabled]="isSaving">
+          {{ 'COMMON.CANCEL' | translate }}
+        </button>
+        <button class="danger-btn" type="button" (click)="deleteListing()" [disabled]="isSaving">
+          {{ 'LISTINGS.CONFIRM_REMOVE' | translate }}
+        </button>
+      </div>
     </div>
   </div>
 </section>

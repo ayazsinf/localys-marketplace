@@ -1,0 +1,60 @@
+@if (banners().length) {
+  <section
+    class="carousel"
+    aria-roledescription="carousel"
+    [attr.aria-label]="'CAROUSEL.LABEL' | translate"
+    (mouseenter)="setPaused(true)"
+    (mouseleave)="setPaused(false)"
+    (focusin)="setPaused(true)"
+    (focusout)="setPaused(false)"
+    (keydown.arrowLeft)="previous()"
+    (keydown.arrowRight)="next()">
+    <div class="carousel-track" [style.transform]="'translateX(-' + activeIndex() * 100 + '%)'">
+      @for (banner of banners(); track banner.id; let i = $index) {
+        <div
+          class="slide"
+          role="group"
+          aria-roledescription="slide"
+          [attr.aria-label]="(i + 1) + ' / ' + banners().length"
+          [attr.aria-hidden]="i !== activeIndex()"
+          [attr.inert]="i !== activeIndex() ? '' : null">
+          <ng-template #image>
+            <img [src]="imageUrl(banner)" [alt]="banner.title" [attr.loading]="i === 0 ? null : 'lazy'">
+          </ng-template>
+          @if (!banner.linkUrl) {
+            <ng-container *ngTemplateOutlet="image"></ng-container>
+          } @else if (isInternalLink(banner.linkUrl)) {
+            <a [routerLink]="banner.linkUrl"><ng-container *ngTemplateOutlet="image"></ng-container></a>
+          } @else {
+            <a [href]="banner.linkUrl" target="_blank" rel="noopener noreferrer"><ng-container *ngTemplateOutlet="image"></ng-container></a>
+          }
+        </div>
+      }
+    </div>
+
+    @if (banners().length > 1) {
+      <button type="button" class="carousel-arrow carousel-arrow--prev" (click)="previous()"
+              [attr.aria-label]="'CAROUSEL.PREVIOUS' | translate">
+        <span class="material-icons" aria-hidden="true">chevron_left</span>
+      </button>
+      <button type="button" class="carousel-arrow carousel-arrow--next" (click)="next()"
+              [attr.aria-label]="'CAROUSEL.NEXT' | translate">
+        <span class="material-icons" aria-hidden="true">chevron_right</span>
+      </button>
+      <div class="carousel-dots">
+        @for (banner of banners(); track banner.id; let i = $index) {
+          <button type="button" class="carousel-dot" [class.is-active]="i === activeIndex()"
+                  [attr.aria-label]="(i + 1) + ' / ' + banners().length"
+                  [attr.aria-current]="i === activeIndex() ? 'true' : null"
+                  (click)="goTo(i)"></button>
+        }
+      </div>
+    }
+  </section>
+} @else if (loaded() && isAdmin()) {
+  <a class="carousel-placeholder" routerLink="/admin/banners">
+    <span class="material-icons" aria-hidden="true">add_photo_alternate</span>
+    <strong>{{ 'CAROUSEL.EMPTY_ADMIN' | translate }}</strong>
+    <span>{{ 'CAROUSEL.EMPTY_ADMIN_HINT' | translate }}</span>
+  </a>
+}

@@ -186,3 +186,380 @@ databaseChangeLog:
             splitStatements: true
             stripComments: false
             endDelimiter: ;
+
+  - changeSet:
+      id: 016-add-product-country
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V16__add_product_country.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 017-add-listing-moderation
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V17__add_listing_moderation.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 018-normalize-user-roles
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V18__normalize_user_roles.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 019-extend-category-tree
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V19__extend_category_tree.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 020-add-pending-review-notification-type
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V20__add_pending_review_notification_type.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 021-add-listing-removal-metadata
+      author: codex
+      # Neon (local/dev) ran an earlier draft of V21 that lacked expires_at.
+      # The script is idempotent, so re-run it whenever its checksum differs.
+      runOnChange: true
+      changes:
+        - sqlFile:
+            path: db/migration/V21__add_listing_removal_metadata.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 022-add-order-stock-deducted-flag
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V22__add_order_stock_deducted_flag.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 023-add-order-notification-types
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V23__add_order_notification_types.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 024-shipping-search-and-listing-conversations
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V24__shipping_search_and_listing_conversations.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 025-enum-columns-to-varchar
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V25__enum_columns_to_varchar.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 026-create-reviews
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V26__create_reviews.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 027-favorite-price-alerts
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V27__favorite_price_alerts.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 028-create-listing-reports
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V28__create_listing_reports.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 029-create-saved-searches
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V29__create_saved_searches.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 030-mutual-reviews
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V30__mutual_reviews.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 031-listing-condition-and-delivery
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V31__listing_condition_and_delivery.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 032-create-offers
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V32__create_offers.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 033-listing-stats-and-renewal
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V33__listing_stats_and_renewal.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 034-listing-location-index
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V34__listing_location_index.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 035-saved-search-more-filters
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V35__saved_search_more_filters.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 036-create-user-blocks
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V36__create_user_blocks.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 037-message-safety-warning
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V37__message_safety_warning.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 038-message-images
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V38__message_images.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 039-user-vacation-mode
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V39__user_vacation_mode.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 040-user-email-opt-outs
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V40__user_email_opt_outs.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 041-user-email-verified
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V41__user_email_verified.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 042-buyer-protection
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V42__buyer_protection.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 043-seller-payouts
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V43__seller_payouts.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 044-listing-boosts
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V44__listing_boosts.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 045-home-banners
+      author: codex
+      changes:
+        - sqlFile:
+            path: db/migration/V45__home_banners.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 046-account-deletion-and-suspension
+      author: claude
+      changes:
+        - sqlFile:
+            path: db/migration/V46__account_deletion_and_suspension.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 047-contact-messages
+      author: claude
+      changes:
+        - sqlFile:
+            path: db/migration/V47__contact_messages.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 048-contact-message-handling
+      author: claude
+      changes:
+        - sqlFile:
+            path: db/migration/V48__contact_message_handling.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: 049-push-subscriptions
+      author: claude
+      changes:
+        - sqlFile:
+            path: db/migration/V49__push_subscriptions.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;

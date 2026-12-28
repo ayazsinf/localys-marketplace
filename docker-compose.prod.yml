@@ -18,11 +18,11 @@ services:
     env_file: ${APP_ENV_FILE:-.env.prod}
     environment:
       KC_DB: postgres
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       KC_DB_URL: jdbc:postgresql://db:5432/${KEYCLOAK_DB}
       KC_DB_USERNAME: ${KEYCLOAK_DB_USERNAME}
       KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
-      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
-      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       KC_HOSTNAME: keycloak.localys.shop
       KC_PROXY: edge
       KC_HTTP_ENABLED: true
@@ -35,15 +35,13 @@ services:
     restart: unless-stopped
     env_file: ${APP_ENV_FILE:-.env.prod}
     environment:
-      SPRING_PROFILES_ACTIVE: docker
+      SPRING_PROFILES_ACTIVE: prod
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       OIDC_ISSUER_URI: https://keycloak.localys.shop/realms/localys-realm
-      APP_MEDIA_UPLOAD_DIR: /app/uploads
-    volumes:
-      - media_uploads:/app/uploads
-      - /opt/localys/localys-marketplace/uploads:/app/uploads
+      KEYCLOAK_ADMIN_CLIENT_ID: ${KEYCLOAK_ADMIN_CLIENT_ID}
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
     depends_on:
       - db
       - keycloak
@@ -60,10 +58,14 @@ services:
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
+    # nginx proxies jenkins.localys.shop to Jenkins running on the host.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./certbot/www:/var/www/certbot:ro
       - ./certbot/conf:/etc/letsencrypt:ro
+      # New media goes to R2; this keeps photos uploaded before the switch served at /uploads/.
       - /opt/localys/localys-marketplace/uploads:/var/www/uploads:ro
     depends_on:
       - frontend
@@ -78,4 +80,3 @@ services:
 
 volumes:
   dbdata:
-  media_uploads:

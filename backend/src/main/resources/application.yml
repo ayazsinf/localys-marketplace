@@ -4,6 +4,13 @@ spring:
   application:
     name: localys-marketplace
 
+  messages:
+    # messages.properties (English) is the base bundle; Spring Boot only creates the
+    # MessageSource when it exists. Never fall back to the server's OS locale.
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+
   flyway:
     enabled: false
 
@@ -18,18 +25,67 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        # Loads lazy collections (images, categories, sellers) in batches instead of one query per row.
+        default_batch_fetch_size: 50
+
+server:
+  # Behind nginx: take the client address and scheme from X-Forwarded-For / X-Forwarded-Proto,
+  # trusting only proxies on private networks (Tomcat RemoteIpValve). Used by the rate limits.
+  forward-headers-strategy: ${SERVER_FORWARD_HEADERS_STRATEGY:native}
 
 logging:
   level:
     sql: trace
 
 app:
+  # Public address of the site, used in sitemap.xml.
+  site-url: ${APP_SITE_URL:https://localys.shop}
+  push:
+    # Web push (VAPID) keys, base64url. Generate once with: npx web-push generate-vapid-keys
+    # Push stays off while they are empty.
+    vapid-public-key: ${APP_PUSH_VAPID_PUBLIC_KEY:}
+    vapid-private-key: ${APP_PUSH_VAPID_PRIVATE_KEY:}
+    subject: ${APP_PUSH_SUBJECT:mailto:contact@localys.shop}
+  rate-limit:
+    enabled: ${APP_RATE_LIMIT_ENABLED:true}
+  contact:
+    # Where contact form messages go; empty sends them to every admin account.
+    to: ${APP_CONTACT_TO:}
+  locale:
+    default: ${APP_DEFAULT_LOCALE:en}
+  keycloak:
+    issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8081/realms/localys-realm}
+    client-id: ${OIDC_CLIENT_ID:localys-frontend}
+    admin-client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:localys-backend}
+    admin-client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:localys-backend-secret}
   payment:
     stripe:
       secret-key: ${STRIPE_SECRET_KEY:}
       success-url: http://localhost:4200/checkout?success=true
       cancel-url: http://localhost:4200/checkout?canceled=true
       webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+  public-url: ${APP_PUBLIC_URL:http://localhost:4200}
+  marketplace:
+    # Share of each item price the platform keeps when paying the seller (0.05 = 5%).
+    commission-rate: ${APP_COMMISSION_RATE:0.05}
+    # Country used when opening a Stripe Connect account for a seller.
+    seller-country: ${APP_SELLER_COUNTRY:FR}
+    # Featuring a listing at the top of search results.
+    boost-price: ${APP_BOOST_PRICE:4.99}
+    boost-currency: ${APP_BOOST_CURRENCY:EUR}
+    boost-days: ${APP_BOOST_DAYS:7}
   mail:
-    enabled: false
+    enabled: ${APP_MAIL_ENABLED:${MAIL_ENABLED:false}}
     from: ${MAIL_FROM:no-reply@localys.example}
+  moderation:
+    auto-approval-enabled: ${APP_MODERATION_AUTO_APPROVAL_ENABLED:false}
+    trusted-vendor-only: ${APP_MODERATION_TRUSTED_VENDOR_ONLY:true}
+    require-image: ${APP_MODERATION_REQUIRE_IMAGE:true}
+    max-auto-approve-price: ${APP_MODERATION_MAX_AUTO_APPROVE_PRICE:1000}
+    min-description-length: ${APP_MODERATION_MIN_DESCRIPTION_LENGTH:20}
+    banned-terms: ${APP_MODERATION_BANNED_TERMS:whatsapp,telegram,crypto,bitcoin}
+  listings:
+    removed-visible-days: ${APP_LISTINGS_REMOVED_VISIBLE_DAYS:7}
+    max-active-days: ${APP_LISTINGS_MAX_ACTIVE_DAYS:45}
+    expiration-batch-size: ${APP_LISTINGS_EXPIRATION_BATCH_SIZE:200}
+    expiration-cron: ${APP_LISTINGS_EXPIRATION_CRON:0 15 * * * *}

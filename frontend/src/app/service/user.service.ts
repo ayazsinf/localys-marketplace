@@ -25,10 +25,19 @@ export interface UserProfile {
   displayName: string | null;
   phone: string | null;
   role: string | null;
+  roles?: string[];
   createdAt: string | null;
   updatedAt: string | null;
   addresses: UserAddress[];
+  /** Away: listings hidden and not buyable. */
+  vacationMode: boolean;
+  vacationMessage: string | null;
 }
+
+export const EMAIL_CATEGORIES = ['MESSAGES', 'OFFERS', 'ORDERS', 'LISTINGS', 'ACTIVITY', 'ALERTS'] as const;
+export type EmailCategory = typeof EMAIL_CATEGORIES[number];
+/** True when the user wants emails of that kind. */
+export type EmailPreferences = Record<EmailCategory, boolean>;
 
 export interface UserProfileUpdate {
   displayName: string;
@@ -62,6 +71,18 @@ export class UserService {
     return this.http.put<UserProfile>(`${environment.apiUrl}/users/me`, payload);
   }
 
+  getEmailPreferences(): Observable<EmailPreferences> {
+    return this.http.get<EmailPreferences>(`${environment.apiUrl}/users/me/email-preferences`);
+  }
+
+  updateEmailPreferences(changes: Partial<EmailPreferences>): Observable<EmailPreferences> {
+    return this.http.put<EmailPreferences>(`${environment.apiUrl}/users/me/email-preferences`, changes);
+  }
+
+  updateVacation(enabled: boolean, message: string | null): Observable<UserProfile> {
+    return this.http.put<UserProfile>(`${environment.apiUrl}/users/me/vacation`, { enabled, message });
+  }
+
   addAddress(payload: AddressRequest): Observable<UserAddress> {
     return this.http.post<UserAddress>(`${environment.apiUrl}/users/me/addresses`, payload);
   }
@@ -72,5 +93,15 @@ export class UserService {
 
   deleteAddress(id: number): Observable<void> {
     return this.http.delete<void>(`${environment.apiUrl}/users/me/addresses/${id}`);
+  }
+
+  /** A JSON file with all the data the platform holds about the user. */
+  exportData(): Observable<Blob> {
+    return this.http.get(`${environment.apiUrl}/users/me/export`, { responseType: 'blob' });
+  }
+
+  /** Closes the account for good. Refused with ACCOUNT_HAS_OPEN_TRANSACTIONS while a sale is in progress. */
+  deleteAccount(): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/users/me`);
   }
 }

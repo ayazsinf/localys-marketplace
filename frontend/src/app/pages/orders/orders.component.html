@@ -1,0 +1,140 @@
+<section class="account-page">
+  <div class="account-header">
+    <h1>{{ 'ORDERS.TITLE' | translate }}</h1>
+    <p>{{ 'ORDERS.SUBTITLE' | translate }}</p>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      [class.active]="activeTab === 'purchases'"
+      [attr.aria-selected]="activeTab === 'purchases'"
+      (click)="selectTab('purchases')">
+      {{ 'ORDERS.TAB_PURCHASES' | translate }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [class.active]="activeTab === 'sales'"
+      [attr.aria-selected]="activeTab === 'sales'"
+      (click)="selectTab('sales')">
+      {{ 'ORDERS.TAB_SALES' | translate }}
+    </button>
+  </div>
+
+  <div class="status" *ngIf="isLoading">{{ 'ORDERS.LOADING' | translate }}</div>
+  <div class="status error" *ngIf="!isLoading && errorMessage">{{ errorMessage | translate }}</div>
+
+  <div class="account-card" *ngIf="!isLoading && !errorMessage && orders.length === 0">
+    <div class="placeholder">
+      {{ (activeTab === 'sales' ? 'ORDERS.EMPTY_SALES' : 'ORDERS.EMPTY_PURCHASES') | translate }}
+    </div>
+  </div>
+
+  <div class="order-list" *ngIf="!isLoading && orders.length > 0">
+    <article
+      class="order-card"
+      *ngFor="let order of orders; trackBy: trackByOrder"
+      [class.clickable]="activeTab === 'purchases'"
+      (click)="openOrder(order)">
+      <header class="order-head">
+        <div>
+          <div class="order-number">{{ 'ORDERS.ORDER_NUMBER' | translate: { id: order.id } }}</div>
+          <div class="order-date">{{ formatDate(order.createdAt) }}</div>
+        </div>
+        <span class="status-badge" [attr.data-status]="order.status">
+          {{ ('ORDERS.STATUS.' + order.status) | translate }}
+        </span>
+      </header>
+
+      <ul class="order-items">
+        <li *ngFor="let item of order.items">
+          <img *ngIf="item.imageUrl" [src]="item.imageUrl" [alt]="item.productName" />
+          <div class="item-placeholder" *ngIf="!item.imageUrl"></div>
+          <span class="item-name">{{ item.productName }}</span>
+          <span class="item-qty">× {{ item.quantity }}</span>
+          <span class="item-total">{{ item.lineTotal | currencyDisplay: order.currency }}</span>
+          <span class="item-shipping" *ngIf="item.shippedAt">
+            {{ (item.deliveredAt ? 'ORDERS.ITEM_DELIVERED' : 'ORDERS.ITEM_SHIPPED') | translate }}
+            · {{ 'ORDERS.TRACKING' | translate }}:
+            <a *ngIf="item.trackingUrl; else plainTracking" [href]="item.trackingUrl" target="_blank" rel="noopener"
+               (click)="$event.stopPropagation()">{{ item.trackingNumber }} ↗</a>
+            <ng-template #plainTracking>{{ item.trackingNumber }}</ng-template>
+          </span>
+          <span class="protection-status" *ngIf="item.escrowStatus" [attr.data-status]="item.escrowStatus">
+            🛡️ {{ ((activeTab === 'sales' ? 'PROTECTION.SELLER_' : 'PROTECTION.BUYER_') + item.escrowStatus) | translate: { amount: (item.refundAmount ?? 0) | currencyDisplay: order.currency } }}
+          </span>
+          <span class="payout-line" *ngIf="activeTab === 'sales' && item.payoutAmount != null">
+            {{ 'WALLET.ITEM_PAYOUT' | translate: { payout: (item.payoutAmount | currencyDisplay: order.currency), commission: (item.commissionAmount ?? 0) | currencyDisplay: order.currency } }}
+          </span>
+          <div class="dispute-box" *ngIf="activeTab === 'sales' && disputeFor(item) as dispute" (click)="$event.stopPropagation()">
+            <strong>{{ ('PROTECTION.REASON_' + dispute.reason) | translate }}</strong>
+            <p>{{ dispute.description }}</p>
+            <p class="muted" *ngIf="dispute.status === 'CONTESTED'">{{ 'PROTECTION.WAITING_ADMIN' | translate }}</p>
+            <ng-container *ngIf="dispute.status === 'OPEN'">
+              <textarea rows="2" maxlength="2000" [(ngModel)]="contestInputs[dispute.id]" [name]="'contest-' + dispute.id"
+                        [placeholder]="'PROTECTION.RESPONSE_PLACEHOLDER' | translate"></textarea>
+              <div class="dispute-actions">
+                <button type="button" class="ghost" [disabled]="disputeBusyId === dispute.id" (click)="contestDispute(dispute)">
+                  {{ 'PROTECTION.CONTEST' | translate }}
+                </button>
+                <button type="button" class="primary" [disabled]="disputeBusyId === dispute.id" (click)="refundDispute(dispute)">
+                  {{ 'PROTECTION.REFUND_BUYER' | translate }}
+                </button>
+              </div>
+            </ng-container>
+            <div class="status error" *ngIf="disputeErrors[dispute.id]">{{ disputeErrors[dispute.id] | translate }}</div>
+          </div>
+          <app-rating-form
+            class="item-review"
+            *ngIf="activeTab === 'sales' && item.deliveredAt"
+            labelKey="REVIEWS.RATE_BUYER"
+            [orderItemId]="item.orderItemId"
+            [rating]="item.myRating"
+            (click)="$event.stopPropagation()"
+            (rated)="item.myRating = $event"></app-rating-form>
+        </li>
+      </ul>
+
+      <a class="label-link" *ngIf="canShip(order)" [routerLink]="['/orders', order.id, 'label']">
+        🖨 {{ 'LABEL.PRINT_LINK' | translate }}
+      </a>
+      <form class="ship-form" *ngIf="canShip(order)" (submit)="$event.preventDefault(); ship(order)">
+        <label [for]="'tracking-' + order.id">{{ 'ORDERS.TRACKING' | translate }}</label>
+        <div class="ship-row">
+          <input
+            [id]="'tracking-' + order.id"
+            type="text"
+            maxlength="100"
+            [name]="'tracking-' + order.id"
+            [(ngModel)]="trackingInputs[order.id]"
+            [placeholder]="'ORDERS.TRACKING_PLACEHOLDER' | translate" />
+          <button type="submit" class="primary" [disabled]="shippingOrderId === order.id">
+            {{ 'ORDERS.MARK_SHIPPED' | translate }}
+          </button>
+        </div>
+        <div class="status error" *ngIf="shipErrors[order.id]">{{ shipErrors[order.id] | translate }}</div>
+      </form>
+
+      <div class="ship-to" *ngIf="activeTab === 'sales' && order.shippingAddress as address">
+        <div class="ship-to-title">{{ 'ORDERS.SHIP_TO' | translate }}</div>
+        <div>
+          {{ address.fullName || order.buyerDisplayName }}
+          <a *ngIf="order.buyerUserId" class="buyer-profile" [routerLink]="['/users', order.buyerUserId]">
+            {{ 'PROFILE_PUBLIC.VIEW_PROFILE' | translate }}
+          </a>
+        </div>
+        <div>{{ address.line1 }}</div>
+        <div *ngIf="address.line2">{{ address.line2 }}</div>
+        <div>{{ address.postalCode }} {{ address.city }}, {{ address.country }}</div>
+        <div *ngIf="address.phone">{{ address.phone }}</div>
+      </div>
+
+      <footer class="order-foot">
+        <span>{{ 'ORDERS.TOTAL' | translate }}</span>
+        <strong>{{ order.total | currencyDisplay: order.currency }}</strong>
+      </footer>
+    </article>
+  </div>
+</section>

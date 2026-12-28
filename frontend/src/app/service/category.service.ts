@@ -1,11 +1,15 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, catchError, shareReplay, throwError } from 'rxjs';
 
-export interface Category {
+export interface CategoryNode {
   id: number;
   name: string;
+  slug: string;
   parentId?: number | null;
+  pathIds: number[];
+  pathNames: string[];
+  children: CategoryNode[];
 }
 
 @Injectable({
@@ -14,11 +18,19 @@ export interface Category {
 export class CategoryService {
   constructor(private http: HttpClient) {}
 
-  loadRootCategories(): Observable<Category[]> {
-    return this.http.get<Category[]>('/api/categories');
-  }
+  private tree$?: Observable<CategoryNode[]>;
 
-  loadChildren(parentId: number): Observable<Category[]> {
-    return this.http.get<Category[]>(`/api/categories/${parentId}/children`);
+  /** Cached, since the home page and the sidebar both show the tree. A failed request is retried next time. */
+  loadTree(): Observable<CategoryNode[]> {
+    if (!this.tree$) {
+      this.tree$ = this.http.get<CategoryNode[]>('/api/categories/tree').pipe(
+        catchError(error => {
+          this.tree$ = undefined;
+          return throwError(() => error);
+        }),
+        shareReplay(1)
+      );
+    }
+    return this.tree$;
   }
 }

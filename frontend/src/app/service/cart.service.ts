@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Product } from '../modules/product.model';
-import { BehaviorSubject, EMPTY, map, Observable, tap, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
+import { TranslateService } from '@ngx-translate/core';
+import { BehaviorSubject, EMPTY, from, map, Observable, tap, throwError } from 'rxjs';
+import { catchError, concatMap, last } from 'rxjs/operators';
+import { Product } from '../modules/product.model';
 import { AuthService } from './auth.service';
+import { AuthDialogService } from './auth-dialog.service';
 
 interface CartItemResponse {
   productId: number;
@@ -15,6 +17,8 @@ interface CartItemResponse {
   stockQty: number | null;
   quantity: number;
   lineTotal: number;
+  availability: CartItemAvailability;
+  offerApplied: boolean;
 }
 
 interface CartResponse {
@@ -24,9 +28,15 @@ interface CartResponse {
   total: number;
 }
 
+export type CartItemAvailability = 'AVAILABLE' | 'EXPIRED' | 'SOLD_OUT' | 'UNAVAILABLE';
+
 export interface CartItem {
   product: Product;
   quantity: number;
+  /** Expired, sold or removed listings stay in the cart but cannot be checked out. */
+  availability: CartItemAvailability;
+  /** Priced with an accepted offer (one unit). */
+  offerApplied: boolean;
 }
 
 export interface CartNotice {
@@ -38,20 +48,19 @@ export interface CartNotice {
 
 @Injectable({ providedIn: 'root' })
 export class CartService {
-
   private readonly itemsSubject = new BehaviorSubject<CartItem[]>([]);
   readonly items$ = this.itemsSubject.asObservable();
   private readonly noticeSubject = new BehaviorSubject<CartNotice | null>(null);
   readonly notice$ = this.noticeSubject.asObservable();
-
-  // navbar için toplam adet
   readonly count$ = this.items$.pipe(
     map(items => items.reduce((sum, item) => sum + item.quantity, 0))
   );
 
   constructor(
     private http: HttpClient,
-    private authService: AuthService
+    private authService: AuthService,
+    private translateService: TranslateService,
+    private authDialogService: AuthDialogService
   ) {}
 
   refresh(): Observable<CartItem[]> {
@@ -71,7 +80,7 @@ export class CartService {
 
   addToCart(product: Product, quantity: number = 1): Observable<CartItem[]> {
     if (!this.authService.isAuthenticated) {
-      this.authService.login().subscribe();
+      this.authDialogService.openLogin().subscribe();
       return EMPTY;
     }
     return this.http.post<CartResponse>('/api/cart/items', {
@@ -82,7 +91,7 @@ export class CartService {
         this.applyCart(cart);
         this.noticeSubject.next({
           type: 'success',
-          message: 'Added to cart.',
+          message: this.translateService.instant('CART.ADDED'),
           productName: product.name,
           quantity
         });
@@ -91,7 +100,7 @@ export class CartService {
       catchError(err => {
         this.noticeSubject.next({
           type: 'error',
-          message: this.readCartError(err, 'Could not add item.'),
+          message: this.readCartError(err, 'CART.ERROR_ADD'),
           productName: product.name
         });
         return throwError(() => err);
@@ -101,7 +110,7 @@ export class CartService {
 
   updateQuantity(productId: number, quantity: number): void {
     if (!this.authService.isAuthenticated) {
-      this.authService.login().subscribe();
+      this.authDialogService.openLogin().subscribe();
       return;
     }
     this.http.put<CartResponse>(`/api/cart/items/${productId}`, { quantity }).subscribe({
@@ -109,7 +118,7 @@ export class CartService {
       error: err => {
         this.noticeSubject.next({
           type: 'error',
-          message: this.readCartError(err, 'Could not update quantity.')
+          message: this.readCartError(err, 'CART.ERROR_UPDATE')
         });
       }
     });
@@ -117,7 +126,7 @@ export class CartService {
 
   remove(productId: number): void {
     if (!this.authService.isAuthenticated) {
-      this.authService.login().subscribe();
+      this.authDialogService.openLogin().subscribe();
       return;
     }
     this.http.delete<CartResponse>(`/api/cart/items/${productId}`).subscribe({
@@ -125,8 +134,28 @@ export class CartService {
       error: err => {
         this.noticeSubject.next({
           type: 'error',
-          message: this.readCartError(err, 'Could not remove item.')
+          message: this.readCartError(err, 'CART.ERROR_REMOVE')
         });
+      }
+    });
+  }
+
+  /** Removes lines one after another so the last response is the final cart state. */
+  removeMany(productIds: number[]): void {
+    if (!this.authService.isAuthenticated || productIds.length === 0) {
+      return;
+    }
+    from(productIds).pipe(
+      concatMap(id => this.http.delete<CartResponse>(`/api/cart/items/${id}`)),
+      last()
+    ).subscribe({
+      next: cart => this.applyCart(cart),
+      error: err => {
+        this.noticeSubject.next({
+          type: 'error',
+          message: this.readCartError(err, 'CART.ERROR_REMOVE')
+        });
+        this.refresh().subscribe();
       }
     });
   }
@@ -139,7 +168,6 @@ export class CartService {
     this.noticeSubject.next(null);
   }
 
-  // ileride lazım olur
   getSnapshot(): CartItem[] {
     return this.itemsSubject.value;
   }
@@ -147,7 +175,9 @@ export class CartService {
   private applyCart(cart: CartResponse): void {
     const items = cart.items.map(item => ({
       product: this.toProduct(item),
-      quantity: item.quantity
+      quantity: item.quantity,
+      availability: item.availability ?? 'AVAILABLE',
+      offerApplied: !!item.offerApplied
     }));
     this.itemsSubject.next(items);
   }
@@ -161,22 +191,22 @@ export class CartService {
       currency: item.currency,
       imageUrls: item.imageUrl ? [item.imageUrl] : [],
       categoryName: '',
-      inStock: true,
+      inStock: item.availability !== 'SOLD_OUT',
       stockQty: item.stockQty ?? undefined
     };
   }
 
-  private readCartError(error: any, fallback: string): string {
+  private readCartError(error: any, fallbackKey: string): string {
     const code = error?.error?.code;
     if (code === 'OUT_OF_STOCK') {
-      return 'Out of stock.';
+      return this.translateService.instant('CART.ERROR_OUT_OF_STOCK');
     }
     if (code === 'OWN_PRODUCT') {
-      return 'You cannot buy your own listing.';
+      return this.translateService.instant('CART.ERROR_OWN_PRODUCT');
     }
     if (code === 'PRODUCT_NOT_FOUND') {
-      return 'Product not found.';
+      return this.translateService.instant('CART.ERROR_NOT_FOUND');
     }
-    return error?.error?.message || fallback;
+    return this.translateService.instant(fallbackKey);
   }
 }

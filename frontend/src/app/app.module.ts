@@ -20,12 +20,36 @@ import { TranslateModule } from '@ngx-translate/core';
 import { CartComponent } from './pages/cart/cart.component';
 import { CheckoutComponent } from './pages/checkout/checkout.component';
 import { NotificationsComponent } from './pages/notifications/notifications.component';
+import { OrdersComponent } from './pages/orders/orders.component';
+import { OrderDetailComponent } from './pages/order-detail/order-detail.component';
+import { CurrencyDisplayPipe } from './pipes/currency-display.pipe';
+import { CategoryDisplayPipe } from './pipes/category-display.pipe';
+import { AdminListingsComponent } from './pages/admin-listings/admin-listings.component';
+import { AdminReportsComponent } from './pages/admin-reports/admin-reports.component';
+import { AdminDisputesComponent } from './pages/admin-disputes/admin-disputes.component';
+import { WalletComponent } from './pages/wallet/wallet.component';
+import { ShippingLabelComponent } from './pages/shipping-label/shipping-label.component';
+import { RatingFormComponent } from './components/rating-form/rating-form.component';
+import { PublicProfileComponent } from './pages/public-profile/public-profile.component';
+import { ListingWizardComponent } from './pages/listing-wizard/listing-wizard.component';
+import { OffersComponent } from './pages/offers/offers.component';
+import { SavedSearchesComponent } from './pages/saved-searches/saved-searches.component';
+import { AuthDialogComponent } from './components/auth-dialog/auth-dialog.component';
+import { HomeCarouselComponent } from './components/home-carousel/home-carousel.component';
+import { AdminBannersComponent } from './pages/admin-banners/admin-banners.component';
+import { AdminUsersComponent } from './pages/admin-users/admin-users.component';
+import { AdminContactComponent } from './pages/admin-contact/admin-contact.component';
+import { AccountStatusComponent } from './pages/account-status/account-status.component';
+import { LegalComponent } from './pages/legal/legal.component';
+import { SiteFooterComponent } from './components/site-footer/site-footer.component';
+import { CookieBannerComponent } from './components/cookie-banner/cookie-banner.component';
 
 @NgModule({
   declarations: [
     NavbarComponent,
     SidebarComponent,
     ProductCardComponent,
+    HomeCarouselComponent,
     HomeComponent,
     AboutComponent,
     ContactComponent,
@@ -38,7 +62,29 @@ import { NotificationsComponent } from './pages/notifications/notifications.comp
     ProductDetailComponent,
     CartComponent,
     CheckoutComponent,
-    NotificationsComponent
+    NotificationsComponent,
+    OrdersComponent,
+    OrderDetailComponent,
+    AdminListingsComponent,
+    AdminReportsComponent,
+    AdminDisputesComponent,
+    AdminBannersComponent,
+    AdminUsersComponent,
+    AdminContactComponent,
+    AccountStatusComponent,
+    LegalComponent,
+    SiteFooterComponent,
+    CookieBannerComponent,
+    WalletComponent,
+    ShippingLabelComponent,
+    SavedSearchesComponent,
+    AuthDialogComponent,
+    RatingFormComponent,
+    PublicProfileComponent,
+    ListingWizardComponent,
+    OffersComponent,
+    CurrencyDisplayPipe,
+    CategoryDisplayPipe
   ],
   imports: [
     CommonModule,
@@ -51,6 +97,8 @@ import { NotificationsComponent } from './pages/notifications/notifications.comp
   ],
   exports: [
     NavbarComponent,
+    SiteFooterComponent,
+    CookieBannerComponent,
     SidebarComponent,
     ProductCardComponent,
     HomeComponent,
@@ -66,6 +114,13 @@ import { NotificationsComponent } from './pages/notifications/notifications.comp
     CartComponent,
     CheckoutComponent,
     NotificationsComponent,
+    OrdersComponent,
+    OrderDetailComponent,
+    AdminListingsComponent,
+    AdminReportsComponent,
+    SavedSearchesComponent,
+    CurrencyDisplayPipe,
+    CategoryDisplayPipe,
     TranslateModule
   ]
 })

@@ -7,8 +7,8 @@
 }
 
 .trial-banner {
-  background: #111827;
-  color: #fef3c7;
+  background: var(--brand-accent-soft);
+  color: var(--brand-accent-text);
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -17,7 +17,7 @@
 }
 
 .nav-container {
-  max-width: 1200px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: 0 20px;
   display: flex;
@@ -29,27 +29,20 @@
 .nav-logo-link {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
   text-decoration: none;
 }
 
-.nav-logo-icon {
-  font-size: 1.8rem;
-  color: #1976d2;
+// The image already contains the "Localys" wordmark, so no separate text is shown.
+.nav-logo-image {
+  display: block;
+  width: auto;
+  height: 48px;
 }
 
-.nav-logo-text {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #1976d2;
-}
-
-
-.nav-logo a {
-  font-size: 24px;
-  font-weight: bold;
-  color: #4A90E2;
-  text-decoration: none;
+@media (max-width: 768px) {
+  .nav-logo-image {
+    height: 38px;
+  }
 }
 
 .nav-menu {
@@ -63,11 +56,11 @@
     transition: color 0.3s;
 
     &:hover {
-      color: #4A90E2;
+      color: var(--brand-navy);
     }
 
     &.active {
-      color: #4A90E2;
+      color: var(--brand-navy);
       font-weight: 600;
     }
   }
@@ -75,31 +68,121 @@
 
 .nav-icons {
   display: flex;
-  gap: 15px;
-  margin-right: 2rem;
+  align-items: center;
+  gap: 12px;
+  margin-right: 1rem;
+
   .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     background: none;
     border: none;
-    font-size: 18px;
-    color: #333;
+    border-radius: 50%;
+    color: #374151;
     cursor: pointer;
     position: relative;
-    padding: 8px;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: var(--surface-muted);
+    }
+
+    .material-icons {
+      font-size: 24px;
+    }
 
     .cart-count {
       position: absolute;
-      top: -5px;
-      right: -5px;
-      background: #e74c3c;
-      color: white;
-      border-radius: 50%;
-      width: 18px;
+      top: 0;
+      right: 0;
+      min-width: 18px;
       height: 18px;
-      font-size: 12px;
+      padding: 0 5px;
+      box-sizing: border-box;
+      background: #ef4444;
+      color: white;
+      border: 2px solid white;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
     }
+  }
+}
+
+.nav-search {
+  display: flex;
+  align-items: center;
+  width: 320px;
+  height: 42px;
+  padding: 0 4px 0 14px;
+  box-sizing: border-box;
+  background: var(--surface-muted);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+
+  &:focus-within {
+    background: white;
+    border-color: var(--brand-accent);
+    box-shadow: 0 0 0 3px var(--brand-accent-soft);
+  }
+
+  .nav-search-icon {
+    font-size: 20px;
+    color: #9ca3af;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 8px;
+    background: transparent;
+    border: none;
+    outline: none;
+    font: inherit;
+    font-size: 14px;
+    color: #111827;
+
+    &::-webkit-search-cancel-button {
+      cursor: pointer;
+    }
+  }
+
+  .nav-search-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--brand-navy);
+    color: white;
+    cursor: pointer;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: var(--brand-navy-dark);
+    }
+
+    .material-icons {
+      font-size: 18px;
+    }
+  }
+}
+
+@media (max-width: 1100px) {
+  .nav-search {
+    width: 220px;
   }
 }
 
@@ -176,8 +259,8 @@
 }
 
 .lang-trigger:hover {
-  border-color: #c7d2fe;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+  border-color: #cbd5e1;
+  box-shadow: 0 6px 16px rgba(30, 58, 95, 0.12);
 }
 
 .lang-code {
@@ -225,8 +308,8 @@
 }
 
 .lang-option.active {
-  background: #e0e7ff;
-  color: #1d4ed8;
+  background: var(--brand-navy-tint);
+  color: var(--brand-navy-dark);
   font-weight: 600;
 }
 .nav-auth {
@@ -243,32 +326,45 @@
 .notification-trigger {
   border: none;
   background: #ffffff;
-  padding: 6px;
-  border-radius: 999px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #111827;
+  color: #374151;
   position: relative;
-  transition: background 0.15s ease, box-shadow 0.15s ease;
+  text-decoration: none;
+  transition: background 0.15s ease;
+
+  .material-icons {
+    font-size: 24px;
+  }
 }
 
 .notification-trigger:hover {
-  background: #f3f4f6;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+  background: var(--surface-muted);
 }
 
 .notification-badge {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  background: #2563eb;
+  top: 0;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ef4444;
   color: #ffffff;
+  border: 2px solid white;
   border-radius: 999px;
-  font-size: 0.65rem;
+  font-size: 11px;
   font-weight: 700;
-  padding: 2px 6px;
   line-height: 1;
 }
 
@@ -306,7 +402,7 @@
 .notification-mark-all {
   border: none;
   background: transparent;
-  color: #2563eb;
+  color: var(--brand-navy);
   cursor: pointer;
   font-size: 0.75rem;
   font-weight: 600;
@@ -337,8 +433,8 @@
 }
 
 .notification-item.unread {
-  background: #eff6ff;
-  border: 1px solid rgba(37, 99, 235, 0.15);
+  background: #f5f8fb;
+  border: 1px solid rgba(30, 58, 95, 0.15);
 }
 
 .notification-title {
@@ -365,14 +461,14 @@
 }
 
 .notification-view-all {
-  color: #2563eb;
+  color: var(--brand-navy);
   text-decoration: none;
   font-size: 0.8rem;
   font-weight: 600;
 }
 
 .notification-view-all:hover {
-  color: #1d4ed8;
+  color: var(--brand-navy-dark);
 }
 
 /* Login / Register link butonları */
@@ -387,13 +483,13 @@
 }
 
 .nav-auth-link:hover {
-  color: #2563eb; // mavi accent
+  color: var(--brand-navy); // mavi accent
   transform: translateY(-1px);
 }
 
 .nav-auth-link--primary {
   font-weight: 600;
-  color: #2563eb;
+  color: var(--brand-navy);
 }
 
 /* aradaki küçük nokta */
@@ -410,8 +506,8 @@
 /* Logout ikon butonu */
 .nav-icon-btn {
   border: none;
-  background: #eff3ff;
-  color: #2563eb;
+  background: var(--brand-navy-tint);
+  color: var(--brand-navy);
   border-radius: 999px;
   width: 34px;
   height: 34px;
@@ -430,9 +526,9 @@
 }
 
 .nav-icon-btn:hover {
-  background: #dbeafe;
+  background: var(--brand-accent-soft);
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 4px 10px rgba(30, 58, 95, 0.25);
 }
 
 .nav-icon-btn:active {
@@ -458,8 +554,8 @@
 }
 
 .profile-trigger:hover {
-  border-color: #c7d2fe;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+  border-color: #cbd5e1;
+  box-shadow: 0 6px 16px rgba(30, 58, 95, 0.12);
 }
 
 .profile-name {
@@ -578,7 +674,7 @@
 .cart-notice-link {
   width: 100%;
   border: none;
-  background: #2563eb;
+  background: var(--brand-navy);
   color: #ffffff;
   border-radius: 8px;
   padding: 6px 10px;
@@ -587,5 +683,5 @@
 }
 
 .cart-notice-link:hover {
-  background: #1d4ed8;
+  background: var(--brand-navy-dark);
 }

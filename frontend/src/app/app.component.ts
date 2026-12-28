@@ -1,8 +1,20 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { filter, merge } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { AppModule } from './app.module';
 import { LoadingService } from './service/loading.service';
+import { SeoService } from './service/seo.service';
+
+/** Route data: translation keys for the page's tags. Routes without it are kept out of search results. */
+interface RouteSeo {
+  title?: string;
+  description?: string;
+  /** The page sets its own tags once its content is loaded (listings, profiles, legal pages). */
+  manual?: boolean;
+}
 
 @Component({
   selector: 'app-root',
@@ -11,9 +23,11 @@ import { LoadingService } from './service/loading.service';
   template: `
     <app-navbar></app-navbar>
     <div class="global-loader" *ngIf="loading$ | async" aria-live="polite" aria-busy="true">
-      <div class="spinner" role="status" aria-label="Loading"></div>
+      <div class="spinner" role="status" [attr.aria-label]="'COMMON.LOADING' | translate"></div>
     </div>
     <router-outlet></router-outlet>
+    <app-site-footer></app-site-footer>
+    <app-cookie-banner></app-cookie-banner>
   `,
   styles: [`
     .global-loader {
@@ -44,5 +58,29 @@ import { LoadingService } from './service/loading.service';
 export class AppComponent {
   readonly loading$ = this.loadingService.loading$;
 
-  constructor(private readonly loadingService: LoadingService) {}
+  private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
+  private readonly seo = inject(SeoService);
+
+  constructor(private readonly loadingService: LoadingService) {
+    merge(this.router.events.pipe(filter(event => event instanceof NavigationEnd)), this.translate.onLangChange)
+      .pipe(takeUntilDestroyed(inject(DestroyRef)))
+      .subscribe(() => this.applyRouteSeo());
+  }
+
+  private applyRouteSeo(): void {
+    let route: ActivatedRouteSnapshot = this.router.routerState.snapshot.root;
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+    const seo = route.data['seo'] as RouteSeo | undefined;
+    if (seo?.manual) {
+      return;
+    }
+    this.seo.setPage({
+      title: seo?.title ? this.translate.instant(seo.title) : undefined,
+      description: seo?.description ? this.translate.instant(seo.description) : undefined,
+      noindex: !seo
+    });
+  }
 }

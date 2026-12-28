@@ -21,20 +21,25 @@ spring:
   application:
     name: localys-marketplace
 
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: http://localhost:8081/realms/localys-realm
-
   servlet:
     multipart:
       max-file-size: 10MB
       max-request-size: 30MB
 
 app:
+  keycloak:
+    issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8081/realms/localys-realm}
+    client-id: ${OIDC_CLIENT_ID:localys-frontend}
+    admin-client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:localys-backend}
+    admin-client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:localys-backend-secret}
   media:
-    upload-dir: uploads
+    storage: ${APP_MEDIA_STORAGE:r2}
+    r2:
+      bucket: ${R2_BUCKET}
+      endpoint: ${R2_ENDPOINT}
+      access-key-id: ${R2_ACCESS_KEY_ID}
+      secret-access-key: ${R2_SECRET_ACCESS_KEY}
+      public-base-url: ${R2_PUBLIC_BASE_URL}
   payment:
     stripe:
       secret-key: ${STRIPE_SECRET_KEY:}

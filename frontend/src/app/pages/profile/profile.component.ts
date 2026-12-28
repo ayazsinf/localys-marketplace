@@ -1,6 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { AuthService } from '../../service/auth.service';
-import { UserProfile, UserService } from '../../service/user.service';
+import { EMAIL_CATEGORIES, EmailCategory, EmailPreferences, UserProfile, UserService } from '../../service/user.service';
+import { TranslateService } from '@ngx-translate/core';
+import { getLocaleForLanguage } from '../../shared/market';
+import { BlockedUser, BlockService } from '../../service/block.service';
+import { PushConfig, PushNotificationService } from '../../service/push-notification.service';
 
 @Component({
   selector: 'app-profile',
@@ -9,18 +16,31 @@ import { UserProfile, UserService } from '../../service/user.service';
   standalone: false
 })
 export class ProfileComponent implements OnInit {
-  displayName = 'Localys User';
-  email = 'you@example.com';
+  displayName = '';
+  email = '';
   phone = '';
-  shippingAddress = 'Karakoy, Istanbul';
+  shippingAddress = '';
   billingAddress = '';
-  language = 'Turkish';
+  language = 'tr';
   currency = 'TRY';
   notificationsEnabled = true;
-  passwordUpdated = '2 months ago';
-  memberSince = 'Jan 2024';
-  lastLogin = 'Today 10:45';
+  memberSince = '';
   twoFactorEnabled = false;
+  blockedUsers: BlockedUser[] = [];
+  readonly emailCategories = EMAIL_CATEGORIES;
+  emailPreferences: EmailPreferences | null = null;
+  savingEmailCategory: EmailCategory | null = null;
+  vacationMode = false;
+  vacationMessage = '';
+  isSavingVacation = false;
+  vacationSaved = false;
+  readonly deleteWord = 'DELETE';
+  isExporting = false;
+  exportError = '';
+  confirmingDelete = false;
+  deleteConfirmation = '';
+  isDeleting = false;
+  deleteError = '';
 
   profile: UserProfile | null = null;
   isEditingAll = false;
@@ -56,12 +76,33 @@ export class ProfileComponent implements OnInit {
     defaultBilling: false
   };
 
+  /** Web push on this device. */
+  pushConfig: PushConfig | null = null;
+  pushSubscribed = false;
+  pushBusy = false;
+  pushErrorKey = '';
+  private readonly push = inject(PushNotificationService);
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     public authService: AuthService,
-    private userService: UserService
+    private userService: UserService,
+    private translateService: TranslateService,
+    private blockService: BlockService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
+    this.loadBlockedUsers();
+    this.loadPush();
+    this.userService.getEmailPreferences().subscribe({
+      next: preferences => {
+        this.emailPreferences = preferences;
+      },
+      error: () => {
+        this.emailPreferences = null;
+      }
+    });
     this.userService.getMe().subscribe({
       next: (profile) => {
         this.profile = profile;
@@ -84,6 +125,8 @@ export class ProfileComponent implements OnInit {
         this.preferencesForm.currency = this.currency;
         this.preferencesForm.notificationsEnabled = this.notificationsEnabled;
         this.needsProfileCompletion = this.isProfileIncomplete(profile);
+        this.vacationMode = profile.vacationMode;
+        this.vacationMessage = profile.vacationMessage ?? '';
       },
       error: () => {
         // Profile is optional; keep placeholders for unauthenticated state.
@@ -93,6 +136,10 @@ export class ProfileComponent implements OnInit {
 
   get username(): string {
     return this.authService.username ?? 'localys-user';
+  }
+
+  get languageLabel(): string {
+    return this.translateService.instant(`LANGUAGES.${this.language.toUpperCase()}`);
   }
 
   get initials(): string {
@@ -109,7 +156,9 @@ export class ProfileComponent implements OnInit {
     if (Number.isNaN(date.getTime())) {
       return this.memberSince;
     }
-    return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    return date.toLocaleDateString(getLocaleForLanguage(
+      this.translateService.currentLang || this.translateService.getDefaultLang()
+    ), { month: 'short', year: 'numeric' });
   }
 
   startEditingBasic(): void {
@@ -282,5 +331,153 @@ export class ProfileComponent implements OnInit {
       defaultShipping: true,
       defaultBilling: false
     };
+  }
+
+  get pushSupported(): boolean {
+    return this.push.supported;
+  }
+
+  get pushBlocked(): boolean {
+    return this.push.permission === 'denied';
+  }
+
+  async togglePush(): Promise<void> {
+    if (!this.pushConfig?.enabled || this.pushBusy) {
+      return;
+    }
+    this.pushBusy = true;
+    this.pushErrorKey = '';
+    try {
+      if (this.pushSubscribed) {
+        await this.push.disable();
+      } else {
+        await this.push.enable(this.pushConfig.publicKey);
+      }
+    } catch {
+      this.pushErrorKey = this.pushBlocked ? 'PUSH.BLOCKED' : 'PUSH.ERROR';
+    } finally {
+      this.pushBusy = false;
+    }
+  }
+
+  private loadPush(): void {
+    if (!this.push.supported) {
+      return;
+    }
+    this.push.subscribed$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(subscribed => (this.pushSubscribed = subscribed));
+    this.push.config().subscribe({
+      next: config => (this.pushConfig = config),
+      error: () => (this.pushConfig = null)
+    });
+  }
+
+  toggleEmail(category: EmailCategory, wanted: boolean): void {
+    if (!this.emailPreferences) {
+      return;
+    }
+    const previous = this.emailPreferences[category];
+    this.emailPreferences = { ...this.emailPreferences, [category]: wanted };
+    this.savingEmailCategory = category;
+    this.userService.updateEmailPreferences({ [category]: wanted }).subscribe({
+      next: preferences => {
+        this.emailPreferences = preferences;
+        this.savingEmailCategory = null;
+      },
+      error: () => {
+        this.emailPreferences = this.emailPreferences ? { ...this.emailPreferences, [category]: previous } : null;
+        this.savingEmailCategory = null;
+      }
+    });
+  }
+
+  saveVacation(): void {
+    if (this.isSavingVacation) {
+      return;
+    }
+    this.isSavingVacation = true;
+    this.vacationSaved = false;
+    this.userService.updateVacation(this.vacationMode, this.vacationMessage.trim() || null).subscribe({
+      next: profile => {
+        this.vacationMode = profile.vacationMode;
+        this.vacationMessage = profile.vacationMessage ?? '';
+        this.isSavingVacation = false;
+        this.vacationSaved = true;
+      },
+      error: () => {
+        this.isSavingVacation = false;
+      }
+    });
+  }
+
+  exportData(): void {
+    if (this.isExporting) {
+      return;
+    }
+    this.isExporting = true;
+    this.exportError = '';
+    this.userService.exportData().subscribe({
+      next: blob => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'localys-my-data.json';
+        link.click();
+        URL.revokeObjectURL(url);
+        this.isExporting = false;
+      },
+      error: () => {
+        this.exportError = 'ACCOUNT_PRIVACY.EXPORT_ERROR';
+        this.isExporting = false;
+      }
+    });
+  }
+
+  cancelDelete(): void {
+    this.confirmingDelete = false;
+    this.deleteConfirmation = '';
+    this.deleteError = '';
+  }
+
+  deleteAccount(): void {
+    if (this.isDeleting || this.deleteConfirmation.trim().toUpperCase() !== this.deleteWord) {
+      return;
+    }
+    this.isDeleting = true;
+    this.deleteError = '';
+    this.userService.deleteAccount().subscribe({
+      next: () => {
+        this.isDeleting = false;
+        this.authService.logout();
+        void this.router.navigate(['/account-status'], { queryParams: { state: 'closed' } });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isDeleting = false;
+        const code = (err.error as { code?: string } | null)?.code;
+        this.deleteError = code === 'ACCOUNT_HAS_OPEN_TRANSACTIONS'
+          ? 'ACCOUNT_PRIVACY.DELETE_BLOCKED'
+          : 'ACCOUNT_PRIVACY.DELETE_ERROR';
+      }
+    });
+  }
+
+  unblock(user: BlockedUser): void {
+    this.blockService.unblock(user.userId).subscribe({
+      next: () => {
+        this.blockedUsers = this.blockedUsers.filter(item => item.userId !== user.userId);
+      }
+    });
+  }
+
+  private loadBlockedUsers(): void {
+    this.blockService.list().subscribe({
+      next: users => {
+        this.blockedUsers = users;
+      },
+      error: () => {
+        this.blockedUsers = [];
+      }
+    });
   }
 }

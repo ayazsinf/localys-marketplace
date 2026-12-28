@@ -11,6 +11,9 @@ public record CartItemDto(
         String currency,
         Integer stockQty,
         int quantity,
-        BigDecimal lineTotal
+        BigDecimal lineTotal,
+        String availability,
+        /** Priced with an accepted offer (quantity fixed at 1). */
+        boolean offerApplied
 ) {
 }

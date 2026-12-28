@@ -45,4 +45,9 @@ export class CurrentUserService {
   get userId(): number | null {
     return this.profileSubject.value?.id ?? null;
   }
+
+  get isAdmin(): boolean {
+    const profile = this.profileSubject.value;
+    return profile?.role === 'ROLE_ADMIN' || (profile?.roles ?? []).includes('ROLE_ADMIN');
+  }
 }

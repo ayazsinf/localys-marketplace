@@ -65,7 +65,7 @@
       <div class="info-grid">
         <div class="info-item">
           <span class="label">{{ 'PROFILE.LABEL_DISPLAY_NAME' | translate }}</span>
-          <span class="value">{{ displayName }}</span>
+          <span class="value">{{ displayName || ('PROFILE.VALUE_NOT_SET' | translate) }}</span>
         </div>
         <div class="info-item">
           <span class="label">{{ 'PROFILE.LABEL_USERNAME' | translate }}</span>
@@ -73,7 +73,7 @@
         </div>
         <div class="info-item">
           <span class="label">{{ 'PROFILE.LABEL_EMAIL' | translate }}</span>
-          <span class="value">{{ email }}</span>
+          <span class="value">{{ email || ('PROFILE.VALUE_NOT_SET' | translate) }}</span>
         </div>
         <div class="info-item">
           <span class="label">{{ 'PROFILE.LABEL_PHONE' | translate }}</span>
@@ -153,7 +153,7 @@
       <div class="info-grid">
         <div class="info-item">
           <span class="label">{{ 'PROFILE.LABEL_SHIPPING' | translate }}</span>
-          <span class="value">{{ shippingAddress }}</span>
+          <span class="value">{{ shippingAddress || ('PROFILE.VALUE_NOT_SET' | translate) }}</span>
         </div>
         <div class="info-item">
           <span class="label">{{ 'PROFILE.LABEL_BILLING' | translate }}</span>
@@ -212,13 +212,6 @@
           <span class="label">{{ 'PROFILE.LABEL_CURRENCY' | translate }}</span>
           <input type="text" [(ngModel)]="preferencesForm.currency">
         </div>
-        <div class="inline-row">
-          <span class="label">{{ 'PROFILE.LABEL_NOTIFICATIONS' | translate }}</span>
-          <label class="checkbox">
-            <input type="checkbox" [(ngModel)]="preferencesForm.notificationsEnabled">
-            {{ preferencesForm.notificationsEnabled ? ('PROFILE.VALUE_ENABLED' | translate) : ('PROFILE.VALUE_DISABLED' | translate) }}
-          </label>
-        </div>
         <div class="form-actions">
           <button type="button" class="btn-ghost" (click)="cancelEditingPreferences()">
             {{ 'PROFILE.ACTION_CANCEL' | translate }}
@@ -231,17 +224,11 @@
       <div class="info-grid" *ngIf="!isEditingPreferences">
         <div class="info-item">
           <span class="label">{{ 'PROFILE.LABEL_LANGUAGE' | translate }}</span>
-          <span class="value">{{ language }}</span>
+          <span class="value">{{ languageLabel }}</span>
         </div>
         <div class="info-item">
           <span class="label">{{ 'PROFILE.LABEL_CURRENCY' | translate }}</span>
           <span class="value">{{ currency }}</span>
-        </div>
-        <div class="info-item">
-          <span class="label">{{ 'PROFILE.LABEL_NOTIFICATIONS' | translate }}</span>
-          <span class="value">
-            {{ notificationsEnabled ? ('PROFILE.VALUE_ENABLED' | translate) : ('PROFILE.VALUE_DISABLED' | translate) }}
-          </span>
         </div>
       </div>
     </div>
@@ -251,7 +238,7 @@
       <div class="info-grid">
         <div class="info-item">
           <span class="label">{{ 'PROFILE.LABEL_PASSWORD' | translate }}</span>
-          <span class="value">{{ passwordUpdated }}</span>
+          <span class="value">{{ 'PROFILE.VALUE_PASSWORD_MANAGED' | translate }}</span>
         </div>
         <div class="info-item">
           <span class="label">{{ 'PROFILE.LABEL_2FA' | translate }}</span>
@@ -270,16 +257,121 @@
       </div>
     </div>
 
+    <div class="account-card" *ngIf="emailPreferences">
+      <h2>{{ 'EMAIL_PREFS.TITLE' | translate }}</h2>
+      <p class="muted">{{ 'EMAIL_PREFS.HINT' | translate }}</p>
+      <div class="email-prefs">
+        <label class="checkbox" *ngFor="let category of emailCategories">
+          <input type="checkbox"
+                 [checked]="emailPreferences[category]"
+                 [disabled]="savingEmailCategory === category"
+                 (change)="toggleEmail(category, $any($event.target).checked)">
+          <span>
+            <strong>{{ ('EMAIL_PREFS.' + category) | translate }}</strong>
+            <small class="muted">{{ ('EMAIL_PREFS.' + category + '_HINT') | translate }}</small>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <div class="account-card">
+      <h2>{{ 'PUSH.TITLE' | translate }}</h2>
+      <p class="muted">{{ 'PUSH.HINT' | translate }}</p>
+      <p class="muted" *ngIf="!pushSupported">{{ 'PUSH.UNSUPPORTED' | translate }}</p>
+      <ng-container *ngIf="pushSupported">
+        <p class="muted" *ngIf="pushConfig && !pushConfig.enabled">{{ 'PUSH.UNAVAILABLE' | translate }}</p>
+        <p class="muted" *ngIf="pushBlocked && !pushSubscribed">{{ 'PUSH.BLOCKED' | translate }}</p>
+        <div class="push-row" *ngIf="pushConfig?.enabled">
+          <span class="push-state" [class.on]="pushSubscribed">
+            {{ (pushSubscribed ? 'PUSH.STATE_ON' : 'PUSH.STATE_OFF') | translate }}
+          </span>
+          <button type="button" class="btn-secondary" [disabled]="pushBusy || (pushBlocked && !pushSubscribed)"
+                  (click)="togglePush()">
+            {{ (pushSubscribed ? 'PUSH.DISABLE' : 'PUSH.ENABLE') | translate }}
+          </button>
+        </div>
+        <p class="push-error" *ngIf="pushErrorKey" role="alert">{{ pushErrorKey | translate }}</p>
+      </ng-container>
+    </div>
+
+    <div class="account-card">
+      <h2>{{ 'VACATION.TITLE' | translate }}</h2>
+      <p class="muted">{{ 'VACATION.HINT' | translate }}</p>
+      <label class="checkbox">
+        <input type="checkbox" [(ngModel)]="vacationMode" (ngModelChange)="vacationSaved = false">
+        {{ 'VACATION.TOGGLE' | translate }}
+      </label>
+      <textarea *ngIf="vacationMode" rows="2" maxlength="300" class="vacation-message"
+                [(ngModel)]="vacationMessage" [placeholder]="'VACATION.MESSAGE_PLACEHOLDER' | translate"></textarea>
+      <div class="card-actions">
+        <span class="muted" *ngIf="vacationSaved">{{ 'VACATION.SAVED' | translate }}</span>
+        <button type="button" class="btn-secondary" [disabled]="isSavingVacation" (click)="saveVacation()">
+          {{ 'PROFILE.ACTION_SAVE' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <div class="account-card">
+      <h2>{{ 'BLOCK.SECTION_TITLE' | translate }}</h2>
+      <p class="muted" *ngIf="blockedUsers.length === 0">{{ 'BLOCK.NONE' | translate }}</p>
+      <ul class="blocked-list" *ngIf="blockedUsers.length">
+        <li *ngFor="let user of blockedUsers">
+          <a [routerLink]="['/users', user.userId]">{{ user.displayName || ('PROFILE_PUBLIC.MEMBER' | translate) }}</a>
+          <button type="button" class="btn-ghost" (click)="unblock(user)">{{ 'BLOCK.UNBLOCK' | translate }}</button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="account-card privacy-card">
+      <h2>{{ 'ACCOUNT_PRIVACY.TITLE' | translate }}</h2>
+      <p class="muted">
+        {{ 'ACCOUNT_PRIVACY.HINT' | translate }}
+        <a routerLink="/legal/privacy">{{ 'LEGAL.PRIVACY_TITLE' | translate }}</a>
+      </p>
+      <div class="card-actions">
+        <button type="button" class="btn-ghost" [disabled]="isExporting" (click)="exportData()">
+          {{ (isExporting ? 'ACCOUNT_PRIVACY.EXPORTING' : 'ACCOUNT_PRIVACY.EXPORT') | translate }}
+        </button>
+        <button type="button" class="btn-danger" *ngIf="!confirmingDelete" (click)="confirmingDelete = true; deleteError = ''">
+          {{ 'ACCOUNT_PRIVACY.DELETE' | translate }}
+        </button>
+      </div>
+      <p class="status-error" *ngIf="exportError">{{ exportError | translate }}</p>
+
+      <div class="delete-confirm" *ngIf="confirmingDelete">
+        <strong>{{ 'ACCOUNT_PRIVACY.DELETE_CONFIRM_TITLE' | translate }}</strong>
+        <ul>
+          <li>{{ 'ACCOUNT_PRIVACY.DELETE_EFFECT_LISTINGS' | translate }}</li>
+          <li>{{ 'ACCOUNT_PRIVACY.DELETE_EFFECT_DATA' | translate }}</li>
+          <li>{{ 'ACCOUNT_PRIVACY.DELETE_EFFECT_KEPT' | translate }}</li>
+          <li>{{ 'ACCOUNT_PRIVACY.DELETE_EFFECT_FINAL' | translate }}</li>
+        </ul>
+        <label>
+          {{ 'ACCOUNT_PRIVACY.DELETE_TYPE' | translate: { word: deleteWord } }}
+          <input type="text" [(ngModel)]="deleteConfirmation" autocomplete="off">
+        </label>
+        <p class="status-error" *ngIf="deleteError">{{ deleteError | translate }}</p>
+        <div class="form-actions">
+          <button type="button" class="btn-ghost" (click)="cancelDelete()">{{ 'PROFILE.ACTION_CANCEL' | translate }}</button>
+          <button type="button" class="btn-danger"
+                  [disabled]="isDeleting || deleteConfirmation.trim().toUpperCase() !== deleteWord"
+                  (click)="deleteAccount()">
+            {{ 'ACCOUNT_PRIVACY.DELETE_FINAL' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div class="account-card">
       <h2>{{ 'PROFILE.SECTION_ACTIVITY' | translate }}</h2>
       <div class="info-grid">
         <div class="info-item">
           <span class="label">{{ 'PROFILE.LABEL_MEMBER_SINCE' | translate }}</span>
-          <span class="value">{{ memberSince }}</span>
+          <span class="value">{{ memberSince || ('PROFILE.VALUE_NOT_SET' | translate) }}</span>
         </div>
         <div class="info-item">
           <span class="label">{{ 'PROFILE.LABEL_LAST_LOGIN' | translate }}</span>
-          <span class="value">{{ lastLogin }}</span>
+          <span class="value">{{ 'PROFILE.VALUE_CURRENT_SESSION' | translate }}</span>
         </div>
       </div>
     </div>

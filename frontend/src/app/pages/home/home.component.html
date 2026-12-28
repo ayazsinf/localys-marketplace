@@ -2,42 +2,137 @@
 
   <main class="main-content">
     <div class="container">
+      <app-home-carousel></app-home-carousel>
+
       <div class="content-wrapper">
         <aside class="sidebar-container">
-          <app-sidebar (categorySelected)="onCategorySelected($event)"
-                       (ratingSelected)="onRatingSelected($event)"
-                       (maxPriceSelected)="onPriceChange($event)"></app-sidebar>
+          <app-sidebar [priceRange]="appliedPriceRange()"
+                       [area]="selectedArea()"
+                       [selectedCategoryId]="selectedCategoryId()"
+                       [appliedConditions]="appliedConditions()"
+                       [appliedDelivery]="appliedDelivery()"
+                       (areaSelected)="onAreaChange($event)"
+                       (categorySelected)="onCategorySelected($event)"
+                       (priceRangeSelected)="onPriceRangeChange($event)"
+                       (conditionsSelected)="onConditionsChange($event)"
+                       (deliverySelected)="onDeliveryChange($event)"></app-sidebar>
         </aside>
 
         <section class="products-section">
-          <div class="section-header">
-            <h1>{{ 'HOME.PRODUCTS_TITLE' | translate }}</h1>
+          <div class="results-hero">
+            <div>
+              <h1 class="results-title">
+                @if (selectedArea(); as area) {
+                  {{ area.label ? ('HOME.TITLE_NEAR' | translate: { place: area.label }) : ('HOME.TITLE_NEAR_ME' | translate) }}
+                } @else {
+                  {{ 'HOME.TITLE_ALL' | translate }}
+                }
+              </h1>
+              @if (!isLoading() && !loadError()) {
+                <p class="results-count">{{ 'HOME.RESULTS_COUNT' | translate: { count: totalElements() } }}</p>
+              }
+            </div>
             <div class="sort-options">
-                <select
-                        id="sortSelect"
-                        class="sort-select"
-                        [ngModel]="sortOption()"
-                        (ngModelChange)="onSortChange($event)">
-                    <option value="priceLowHigh">{{ 'HOME.SORT_LOW_HIGH' | translate }}</option>
-                    <option value="priceHighLow">{{ 'HOME.SORT_HIGH_LOW' | translate }}</option>
-                    <option value="ratingHighLow">{{ 'HOME.SORT_RATING' | translate }}</option>
-                    <option value="nameAZ">{{ 'HOME.SORT_NAME' | translate }}</option>
-                </select>
+              <select
+                      id="sortSelect"
+                      class="sort-select"
+                      [ngModel]="sortOption()"
+                      (ngModelChange)="onSortChange($event)">
+                <option value="newest">{{ 'HOME.SORT_NEWEST' | translate }}</option>
+                <option value="priceLowHigh">{{ 'HOME.SORT_LOW_HIGH' | translate }}</option>
+                <option value="priceHighLow">{{ 'HOME.SORT_HIGH_LOW' | translate }}</option>
+                <option value="nameAZ">{{ 'HOME.SORT_NAME' | translate }}</option>
+              </select>
             </div>
           </div>
 
-          <div class="products-grid">
-            @for (product of filteredProducts(); track product){
+          @if (topCategories().length) {
+            <div class="category-chips" role="list">
+              <button type="button" class="category-chip" role="listitem"
+                      [class.is-active]="selectedCategoryId() === null"
+                      [attr.aria-pressed]="selectedCategoryId() === null"
+                      (click)="onCategorySelected(null)">
+                ✨ {{ 'FILTERS.ALL_PRODUCTS' | translate }}
+              </button>
+              @for (category of topCategories(); track category.id) {
+                <button type="button" class="category-chip" role="listitem"
+                        [class.is-active]="selectedCategoryId() === category.id"
+                        [attr.aria-pressed]="selectedCategoryId() === category.id"
+                        (click)="onCategorySelected(category.id)">
+                  {{ categoryIcon(category.name) }} {{ category.name | categoryDisplay }}
+                </button>
+              }
+            </div>
+          }
+
+          <div class="section-header">
+            <div class="save-search">
+              @if (isSaveFormOpen()) {
+                <form class="save-search-form" (ngSubmit)="saveSearch()">
+                  <input
+                    name="savedSearchName"
+                    maxlength="80"
+                    [(ngModel)]="saveSearchName"
+                    [attr.aria-label]="'SAVED_SEARCHES.NAME' | translate"
+                    [placeholder]="'SAVED_SEARCHES.NAME' | translate" />
+                  <button type="submit" class="save-search-btn" [disabled]="isSavingSearch() || !saveSearchName.trim()">
+                    {{ 'SAVED_SEARCHES.SAVE' | translate }}
+                  </button>
+                  <button type="button" class="save-search-cancel" (click)="cancelSaveSearch()">
+                    {{ 'REPORT.CANCEL' | translate }}
+                  </button>
+                </form>
+              } @else if (hasActiveFilters()) {
+                <button type="button" class="save-search-btn save-search-btn--outline" (click)="openSaveSearch()">
+                  <span class="material-icons" aria-hidden="true">bookmark_border</span>
+                  {{ 'SAVED_SEARCHES.SAVE_THIS' | translate }}
+                </button>
+              }
+              @if (saveSearchResult() === 'saved') {
+                <span class="save-search-note">
+                  {{ 'SAVED_SEARCHES.SAVED' | translate }}
+                  <a routerLink="/saved-searches">{{ 'SAVED_SEARCHES.VIEW_ALL' | translate }}</a>
+                </span>
+              } @else if (saveSearchResult() === 'limit') {
+                <span class="save-search-note error">{{ 'SAVED_SEARCHES.ERROR_LIMIT' | translate }}</span>
+              } @else if (saveSearchResult() === 'error') {
+                <span class="save-search-note error">{{ 'SAVED_SEARCHES.ERROR_SAVE' | translate }}</span>
+              }
+            </div>
+          </div>
+
+          @if (loadError()) {
+            <p class="results-status error">{{ 'HOME.ERROR_LOAD' | translate }}</p>
+          } @else if (!isLoading() && products().length === 0) {
+            <p class="results-status">{{ 'HOME.NO_RESULTS' | translate }}</p>
+          }
+
+          <div class="products-grid" [class.is-loading]="isLoading() && products().length > 0">
+            @for (product of products(); track product.id){
               <app-product-card
                       [product]="product"
                      >
               </app-product-card>
+            } @empty {
+              @if (isLoading()) {
+                @for (index of skeletonCards; track index) {
+                  <div class="skeleton-card" aria-hidden="true">
+                    <div class="skeleton-block skeleton-image"></div>
+                    <div class="skeleton-body">
+                      <div class="skeleton-block skeleton-line skeleton-line--title"></div>
+                      <div class="skeleton-block skeleton-line"></div>
+                      <div class="skeleton-block skeleton-line skeleton-line--short"></div>
+                    </div>
+                  </div>
+                }
+              }
             }
-
           </div>
 
-          <div class="load-more">
-            <button class="load-more-btn">{{ 'HOME.LOAD_MORE' | translate }}</button>
+          <div class="load-more" *ngIf="hasMoreProducts() && !isLoading()">
+            <button class="load-more-btn" type="button" [disabled]="isLoadingMore()" (click)="loadMoreProducts()">
+              {{ 'HOME.LOAD_MORE' | translate }}
+            </button>
           </div>
         </section>
       </div>

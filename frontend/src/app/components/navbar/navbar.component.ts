@@ -1,4 +1,5 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from "../../service/auth.service";
 import { CartNotice, CartService } from "../../service/cart.service";
 import { SearchService } from "../../service/search.service";
@@ -7,6 +8,10 @@ import { Subscription, timer } from "rxjs";
 import { Router } from "@angular/router";
 import { CurrentUserService } from "../../service/current-user.service";
 import { NotificationDto, NotificationService } from "../../service/notification.service";
+import { MessagingService } from "../../service/messaging.service";
+import { AuthDialogService } from "../../service/auth-dialog.service";
+import { LanguageService, SUPPORTED_LANGS } from "../../service/language.service";
+import { PushNotificationService } from "../../service/push-notification.service";
 
 @Component({
   selector: 'app-navbar',
@@ -21,7 +26,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   isNotificationsOpen = false;
   searchTerm = '';
   cartCount$ = this.cartService.count$;
-  supportedLangs = ['en', 'tr', 'fr'];
+  supportedLangs: string[] = [...SUPPORTED_LANGS];
   currentLang = 'en';
   cartNotice: CartNotice | null = null;
   showCartNotice = false;
@@ -29,6 +34,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
   unreadCount = 0;
   private noticeTimer?: number;
   private subscriptions = new Subscription();
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly languageService = inject(LanguageService);
+  private readonly pushNotifications = inject(PushNotificationService);
 
   constructor(
     public authService: AuthService,
@@ -37,18 +45,26 @@ export class NavbarComponent implements OnInit, OnDestroy {
     private translateService: TranslateService,
     private router: Router,
     private currentUserService: CurrentUserService,
-    private notificationService: NotificationService
+    public notificationService: NotificationService,
+    private authDialogService: AuthDialogService,
+    private messagingService: MessagingService
   ) {}
 
+  get unreadMessageCount(): number {
+    return this.messagingService.unreadCount$.value;
+  }
+
   ngOnInit() {
-    const storedLang = localStorage.getItem('lang');
-    const initialLang = storedLang || this.translateService.currentLang || this.translateService.getDefaultLang() || 'en';
-    this.currentLang = initialLang;
-    this.translateService.use(initialLang);
+    // The starting language is applied before the first render (see initializeLanguage).
+    this.currentLang = this.languageService.current;
     if (this.authService.isAuthenticated) {
       this.cartService.refresh().subscribe();
       this.currentUserService.load().subscribe();
       this.refreshUnreadCount();
+    }
+    if (!this.isBrowser) {
+      // A repeating timer would keep the server render from ever finishing.
+      return;
     }
     const notificationPoll = timer(0, 30000).subscribe(() => {
       if (!this.authService.isAuthenticated) {
@@ -61,6 +77,13 @@ export class NavbarComponent implements OnInit, OnDestroy {
       }
     });
     this.subscriptions.add(notificationPoll);
+    // Keep the box in sync when the term is set elsewhere (e.g. opening a saved search).
+    const searchSub = this.searchService.searchTerm$.subscribe(term => {
+      if (term !== this.searchTerm.trim()) {
+        this.searchTerm = term;
+      }
+    });
+    this.subscriptions.add(searchSub);
     const noticeSub = this.cartService.notice$.subscribe(notice => {
       if (!notice) {
         return;
@@ -87,11 +110,19 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   login() {
-    this.authService.login().subscribe();
+    this.authDialogService.openLogin().subscribe(authenticated => {
+      if (authenticated) {
+        this.afterAuthentication();
+      }
+    });
   }
 
   register() {
-    this.authService.register().subscribe();
+    this.authDialogService.openRegister().subscribe(authenticated => {
+      if (authenticated) {
+        this.afterAuthentication();
+      }
+    });
   }
 
   toggleMenu() {
@@ -131,17 +162,18 @@ export class NavbarComponent implements OnInit, OnDestroy {
       return;
     }
     this.currentLang = lang;
-    this.translateService.use(lang);
-    localStorage.setItem('lang', lang);
+    this.languageService.use(lang);
     this.closeLangMenu();
   }
 
   logout() {
+    this.pushNotifications.forgetDevice();
     this.authService.logout();
     this.closeProfileMenu();
     this.closeNotificationsMenu();
     this.currentUserService.clear();
     this.unreadCount = 0;
+    this.messagingService.setUnreadCount(0);
     this.notifications = [];
   }
 
@@ -152,6 +184,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
   onSearch(): void {
     const term = this.searchTerm.trim();
     this.searchService.setSearchTerm(term);
+  }
+
+  onSearchTermChange(term: string): void {
+    this.searchTerm = term;
+    this.searchService.setSearchTerm(term.trim());
   }
 
   openNotification(notification: NotificationDto): void {
@@ -191,6 +228,22 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.notificationService.unreadCount().subscribe(count => {
       this.unreadCount = count;
     });
+    this.messagingService.unreadCount().subscribe({
+      next: count => {
+        this.messagingService.setUnreadCount(count);
+      },
+      error: () => {}
+    });
+  }
+
+  private afterAuthentication(): void {
+    this.cartService.refresh().subscribe();
+    this.currentUserService.load().subscribe();
+    this.refreshUnreadCount();
+  }
+
+  get isAdmin(): boolean {
+    return this.currentUserService.isAdmin;
   }
 
   @HostListener('document:click', ['$event'])

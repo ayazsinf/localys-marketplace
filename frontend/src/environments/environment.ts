@@ -1,10 +1,7 @@
 export const environment = {
     production: false,
     apiUrl: '/api',
-    appName: 'Localys',
-    keycloak: {
-        url: 'http://localhost:8081',
-        realm: 'localys-realm',
-        clientId: 'localys-frontend'
-    }
+    /** Public address of the site, for canonical links, Open Graph tags and the sitemap. */
+    siteUrl: 'https://localys.shop',
+    appName: 'Localys'
 };

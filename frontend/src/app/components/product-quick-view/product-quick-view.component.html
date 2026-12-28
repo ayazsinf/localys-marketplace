@@ -4,14 +4,14 @@
     <img [alt]="product.name" [src]="getImageUrl(product.imageUrls[1] || product.imageUrls[0])">
 
   <div class="quick-view-info">
-    <p class="price">{{ product.price | currency:'USD' }}</p>
+    <p class="price">{{ product.price | currencyDisplay:product.currency }}</p>
     <p class="desc">{{ product.description }}</p>
   </div>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>{{ 'COMMON.CLOSE' | translate }}</button>
-  <button mat-flat-button color="primary" (click)="addToCart()">
+  <button mat-flat-button color="primary" [disabled]="product.shippingAvailable === false" (click)="addToCart()">
     {{ 'PRODUCT.ADD_TO_CART' | translate }}
   </button>
 </mat-dialog-actions>

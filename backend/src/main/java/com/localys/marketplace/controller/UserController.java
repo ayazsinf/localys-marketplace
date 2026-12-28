@@ -4,8 +4,12 @@ import com.localys.marketplace.model.Address;
 import com.localys.marketplace.model.CustomUserDetails;
 import com.localys.marketplace.model.UserEntity;
 import com.localys.marketplace.model.enums.AddressType;
+import com.localys.marketplace.model.enums.EmailCategory;
 import com.localys.marketplace.repository.AddressRepository;
 import com.localys.marketplace.repository.UserRepository;
+import com.localys.marketplace.service.AccountService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +24,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.OffsetDateTime;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
@@ -31,13 +38,16 @@ public class UserController {
 
     private final UserRepository userRepository;
     private final AddressRepository addressRepository;
+    private final AccountService accountService;
 
-    public UserController(UserRepository userRepository, AddressRepository addressRepository) {
+    public UserController(UserRepository userRepository, AddressRepository addressRepository, AccountService accountService) {
         this.userRepository = userRepository;
         this.addressRepository = addressRepository;
+        this.accountService = accountService;
     }
 
     @GetMapping("/me")
+    @Transactional(readOnly = true)
     public ResponseEntity<UserProfileResponse> me(
             @AuthenticationPrincipal CustomUserDetails principal
     ) {
@@ -45,8 +55,13 @@ public class UserController {
             return ResponseEntity.status(401).build();
         }
 
-        UserEntity user = principal.getUser();
-        return ResponseEntity.ok(UserProfileResponse.from(user));
+        List<String> roles = principal.getAuthorities().stream()
+                .map(authority -> authority.getAuthority())
+                .toList();
+        List<AddressResponse> addresses = addressRepository.findByUser_Id(principal.getUserId()).stream()
+                .map(AddressResponse::from)
+                .toList();
+        return ResponseEntity.ok(UserProfileResponse.from(principal.getUser(), roles, addresses));
     }
 
     @PutMapping("/me")
@@ -66,7 +81,12 @@ public class UserController {
             user.setDisplayName(request.displayName().trim());
         }
         if (request.email() != null) {
-            user.setEmail(request.email().trim());
+            String email = request.email().trim();
+            if (!email.equalsIgnoreCase(user.getEmail())) {
+                // Keycloak verified the old address, not this one.
+                user.setEmailVerified(false);
+            }
+            user.setEmail(email);
         }
         if (request.phone() != null) {
             user.setPhone(request.phone().trim());
@@ -74,6 +94,97 @@ public class UserController {
 
         UserEntity saved = userRepository.save(user);
         return ResponseEntity.ok(UserProfileResponse.from(saved));
+    }
+
+    /** A JSON file with everything the platform holds about the user (GDPR access and portability). */
+    @GetMapping(value = "/me/export", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> exportData(@AuthenticationPrincipal CustomUserDetails principal) {
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"localys-my-data.json\"")
+                .body(accountService.exportData(principal.getUserId()));
+    }
+
+    /** Closes the account for good: listings go offline, personal data is erased, the login is removed. */
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteAccount(@AuthenticationPrincipal CustomUserDetails principal) {
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+        accountService.deleteAccount(principal.getUserId());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Turns vacation mode on (with an optional message for buyers) or off. */
+    @PutMapping("/me/vacation")
+    @Transactional
+    public ResponseEntity<UserProfileResponse> updateVacation(
+            @AuthenticationPrincipal CustomUserDetails principal,
+            @RequestBody VacationRequest request
+    ) {
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+        UserEntity user = userRepository.findById(principal.getUserId())
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "User not found"));
+        String message = request.message() == null || request.message().isBlank() ? null : request.message().trim();
+        if (message != null && message.length() > 300) {
+            throw new IllegalArgumentException("Vacation message is too long");
+        }
+        user.setVacationMode(request.enabled());
+        user.setVacationMessage(request.enabled() ? message : null);
+        UserEntity saved = userRepository.save(user);
+        List<AddressResponse> addresses = addressRepository.findByUser_Id(saved.getId()).stream()
+                .map(AddressResponse::from)
+                .toList();
+        List<String> roles = principal.getAuthorities().stream().map(authority -> authority.getAuthority()).toList();
+        return ResponseEntity.ok(UserProfileResponse.from(saved, roles, addresses));
+    }
+
+    /** Email categories, each true when the user wants those emails. */
+    @GetMapping("/me/email-preferences")
+    @Transactional(readOnly = true)
+    public ResponseEntity<Map<EmailCategory, Boolean>> emailPreferences(@AuthenticationPrincipal CustomUserDetails principal) {
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+        UserEntity user = userRepository.findById(principal.getUserId())
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "User not found"));
+        return ResponseEntity.ok(emailPreferences(user));
+    }
+
+    /** Categories missing from the body keep their current setting. */
+    @PutMapping("/me/email-preferences")
+    @Transactional
+    public ResponseEntity<Map<EmailCategory, Boolean>> updateEmailPreferences(
+            @AuthenticationPrincipal CustomUserDetails principal,
+            @RequestBody Map<String, Boolean> request
+    ) {
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+        UserEntity user = userRepository.findById(principal.getUserId())
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "User not found"));
+        Set<EmailCategory> optOuts = EmailCategory.parse(user.getEmailOptOuts());
+        request.forEach((key, wanted) -> EmailCategory.parse(key).forEach(category -> {
+            if (Boolean.FALSE.equals(wanted)) {
+                optOuts.add(category);
+            } else if (Boolean.TRUE.equals(wanted)) {
+                optOuts.remove(category);
+            }
+        }));
+        user.setEmailOptOuts(EmailCategory.format(optOuts));
+        return ResponseEntity.ok(emailPreferences(userRepository.save(user)));
+    }
+
+    private Map<EmailCategory, Boolean> emailPreferences(UserEntity user) {
+        Map<EmailCategory, Boolean> result = new EnumMap<>(EmailCategory.class);
+        for (EmailCategory category : EmailCategory.values()) {
+            result.put(category, user.wantsEmail(category));
+        }
+        return result;
     }
 
     @PostMapping("/me/addresses")
@@ -196,6 +307,8 @@ public class UserController {
             String phone
     ) {}
 
+    public record VacationRequest(boolean enabled, String message) {}
+
     public record AddressRequest(
             String type,
             String label,
@@ -249,15 +362,26 @@ public class UserController {
             String displayName,
             String phone,
             String role,
+            List<String> roles,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
-            List<AddressResponse> addresses
+            List<AddressResponse> addresses,
+            boolean vacationMode,
+            String vacationMessage
     ) {
         public static UserProfileResponse from(UserEntity user) {
+            String role = user.getRole() != null ? user.getRole().name() : null;
+            return from(user, role == null ? List.of() : List.of(role));
+        }
+
+        public static UserProfileResponse from(UserEntity user, List<String> roles) {
             List<AddressResponse> addresses = user.getAddresses() == null
                     ? List.of()
                     : user.getAddresses().stream().map(AddressResponse::from).toList();
+            return from(user, roles, addresses);
+        }
 
+        public static UserProfileResponse from(UserEntity user, List<String> roles, List<AddressResponse> addresses) {
             return new UserProfileResponse(
                     user.getId(),
                     user.getUsername(),
@@ -265,9 +389,12 @@ public class UserController {
                     user.getDisplayName(),
                     user.getPhone(),
                     user.getRole() != null ? user.getRole().name() : null,
+                    roles,
                     user.getCreatedAt(),
                     user.getUpdatedAt(),
-                    addresses
+                    addresses,
+                    user.isVacationMode(),
+                    user.getVacationMessage()
             );
         }
     }

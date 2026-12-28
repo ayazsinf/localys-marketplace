@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,6 +23,10 @@ public class Order extends AuditableEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private OrderStatus status = OrderStatus.PENDING;
+
+    /** When the payment was confirmed. */
+    @Column(name = "paid_at")
+    private OffsetDateTime paidAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shipping_address_id")
@@ -45,6 +50,9 @@ public class Order extends AuditableEntity {
 
     @Column(nullable = false, length = 3)
     private String currency = "EUR";
+
+    @Column(name = "stock_deducted", nullable = false)
+    private boolean stockDeducted = false;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> items = new ArrayList<>();

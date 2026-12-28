@@ -8,11 +8,21 @@ public record ProductListDto(
         String name,
         String description,
         BigDecimal price,
+        String country,
         String currency,
         boolean inStock,
+        Long categoryId,
         String categoryName,
+        List<Long> categoryPathIds,
+        List<String> categoryPathNames,
         Long vendorUserId,
-        List<String> imageUrls
+        List<String> imageUrls,
+        String condition,
+        boolean handDelivery,
+        boolean shippingAvailable,
+        String locationText,
+        /** A paid feature is running. */
+        boolean boosted
 ) {
 }
 

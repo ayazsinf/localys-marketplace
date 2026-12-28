@@ -1,6 +1,10 @@
 <div class="product-card" (click)="openDetails()">
   <div class="product-image">
-    <img [alt]="product.name" [src]="getImageUrl(product.imageUrls[0])">
+    @if (imageUrl() && !imageFailed) {
+      <img [alt]="product.name" [src]="imageUrl()" loading="lazy" (error)="imageFailed = true">
+    } @else {
+      <div class="image-placeholder" aria-hidden="true">📷</div>
+    }
     <button
       class="favorite-btn"
       type="button"
@@ -14,31 +18,41 @@
         {{ isFavorite() ? ('FAVORITES.SAVED' | translate) : ('FAVORITES.ADD' | translate) }}
       </span>
     </button>
-      <div class="product-overlay">
-          <button class="quick-view-btn" (click)="openQuickView(product, $event)">{{ 'PRODUCT.QUICK_VIEW' | translate }}</button>
-    </div>
-    <div class="stock-badge" [class.out-of-stock]="!product.inStock">
-      {{ product.inStock ? ('PRODUCT.IN_STOCK' | translate) : ('PRODUCT.OUT_OF_STOCK' | translate) }}
-    </div>
+    <button class="quick-view-btn" type="button" (click)="openQuickView(product, $event)">{{ 'PRODUCT.QUICK_VIEW' | translate }}</button>
+    <div class="featured-badge" *ngIf="product.boosted">⭐ {{ 'BOOST.FEATURED' | translate }}</div>
+    <div class="stock-badge" *ngIf="!product.inStock">{{ 'PRODUCT.OUT_OF_STOCK' | translate }}</div>
   </div>
 
   <div class="product-info">
-    <h3 class="product-name">{{ product.name }}</h3>
+    <h3 class="product-name">
+      <a [routerLink]="detailLink" (click)="$event.stopPropagation()">{{ product.name }}</a>
+    </h3>
+    <div class="product-meta">
+      <span class="condition-badge" *ngIf="product.condition">{{ ('CONDITION.' + product.condition) | translate }}</span>
+      <span class="product-location" *ngIf="product.locationText">📍 {{ product.locationText }}</span>
+    </div>
     <p class="product-description">{{ product.description }}</p>
 
-      <div class="product-rating">
-          <span class="stars">{{ generateStars(product?.rating) }}</span>
-          <span class="rating-value">({{ product?.rating }})</span>
-      </div>
-
     <div class="product-footer">
-        <span class="product-price">{{ product.price | currency:'USD' }}</span>
+      <span class="product-price">{{ product.price | currencyDisplay:product.currency }}</span>
+      @if (isOwner()) {
+        <span class="owner-tag">{{ 'PRODUCT.YOUR_LISTING' | translate }}</span>
+      } @else if (!product.inStock) {
+        <span class="footer-note">{{ 'PRODUCT.OUT_OF_STOCK' | translate }}</span>
+      } @else if (product.shippingAvailable === false) {
+        <span class="footer-note">🤝 {{ 'DELIVERY.HAND' | translate }}</span>
+      } @else {
         <button
-        class="add-to-cart-btn"
-        (click)="addToCart($event)"
-        [disabled]="!product.inStock || isOwner()">
-        {{ product.inStock ? (isOwner() ? 'Your listing' : ('PRODUCT.ADD_TO_CART' | translate)) : ('PRODUCT.OUT_OF_STOCK' | translate) }}
-      </button>
+          class="add-to-cart-btn"
+          type="button"
+          [class.is-added]="justAdded"
+          [disabled]="isAdding"
+          [attr.title]="(justAdded ? 'CART.ADDED' : 'PRODUCT.ADD_TO_CART') | translate"
+          [attr.aria-label]="(justAdded ? 'CART.ADDED' : 'PRODUCT.ADD_TO_CART') | translate"
+          (click)="addToCart($event)">
+          <span class="material-icons" aria-hidden="true">{{ justAdded ? 'check' : 'add_shopping_cart' }}</span>
+        </button>
+      }
     </div>
   </div>
 </div>

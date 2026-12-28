@@ -133,40 +133,6 @@
   }
 }
 
-.map-section {
-  h2 {
-    font-size: 32px;
-    color: #333;
-    text-align: center;
-    margin-bottom: 30px;
-  }
-}
-
-.map-placeholder {
-  background: white;
-  border-radius: 10px;
-  height: 400px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-
-  .map-content {
-    text-align: center;
-
-    i {
-      font-size: 60px;
-      color: #4A90E2;
-      margin-bottom: 20px;
-    }
-
-    p {
-      font-size: 18px;
-      color: #666;
-    }
-  }
-}
-
 @media (max-width: 768px) {
   .contact-grid {
     grid-template-columns: 1fr;
@@ -186,4 +152,35 @@
   .contact-form {
     padding: 30px 20px;
   }
+}
+
+.hp-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form-note {
+  font-size: 13px;
+  color: #6b7280;
+  margin: 0 0 12px;
+}
+
+.form-error {
+  color: #b42318;
+  margin: 0 0 12px;
+}
+
+.form-success {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #ecfdf3;
+  color: #05603a;
+}
+
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

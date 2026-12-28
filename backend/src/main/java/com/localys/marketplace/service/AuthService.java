@@ -1,70 +1,50 @@
 package com.localys.marketplace.service;
 
-
 import com.localys.marketplace.dto.RegisterUserRequest;
-import com.localys.marketplace.exceptions.UserAlreadyExistsException;
-import com.localys.marketplace.model.UserEntity;
-import com.localys.marketplace.model.enums.USER_ROLE;
-import com.localys.marketplace.repository.UserRepository;
-import jakarta.transaction.Transactional;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 
 @Service
 public class AuthService {
 
-    private final CustomUserDetailsService userDetailsService;
-    private final PasswordEncoder passwordEncoder;
-    private final UserRepository userRepository;
-    private final EmailService emailService;
+    private final KeycloakTokenService keycloakTokenService;
+    private final KeycloakAdminService keycloakAdminService;
 
-    public AuthService(UserRepository userRepository,
-                       CustomUserDetailsService uds,
-                       PasswordEncoder encoder,
-                       EmailService emailService) {
-        this.userDetailsService = uds;
-        this.passwordEncoder = encoder;
-        this.userRepository = userRepository;
-        this.emailService = emailService;
+    public AuthService(KeycloakTokenService keycloakTokenService,
+                       KeycloakAdminService keycloakAdminService) {
+        this.keycloakTokenService = keycloakTokenService;
+        this.keycloakAdminService = keycloakAdminService;
     }
 
-    public String login(String username, String rawPassword) {
-        UserDetails user = userDetailsService.loadUserByUsername(username);
-
-        if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
+    public AuthTokens login(String username, String rawPassword) {
+        try {
+            KeycloakTokenService.TokenResponse tokenResponse = keycloakTokenService.login(username, rawPassword);
+            if (tokenResponse != null && tokenResponse.access_token() != null && tokenResponse.refresh_token() != null) {
+                return new AuthTokens(tokenResponse.access_token(), tokenResponse.refresh_token());
+            }
+        } catch (RestClientException ignored) {
             throw new BadCredentialsException("Invalid username or password");
         }
-
-        // JWT devre disi (Keycloak'a gecis icin)
-        return "";
+        throw new BadCredentialsException("Invalid username or password");
     }
 
-    @Transactional
-    public String register(RegisterUserRequest request) {
-        // 1) Username/email mevcut mu?
-        if (userRepository.existsByUsername(request.username())) {
-            throw new UserAlreadyExistsException("Username already exists");
-        }
-
-        if (userRepository.existsByEmail(request.email())) {
-            throw new UserAlreadyExistsException("Email already exists");
-        }
-
-        // 2) User oluştur
-        UserEntity user = new UserEntity();
-        user.setUsername(request.username());
-        user.setEmail(request.email());
-        user.setPassword(passwordEncoder.encode(request.password()));
-        user.setEnabled(true);
-        user.setRole(USER_ROLE.ROLE_USER);
-
-        UserEntity saved = userRepository.save(user);
-        emailService.sendWelcomeEmail(saved);
-
-        // 3) İstersek direkt token üret
-        // JWT devre disi (Keycloak'a gecis icin)
-        return "";
+    public AuthTokens register(RegisterUserRequest request) {
+        keycloakAdminService.createUser(request);
+        return login(request.username(), request.password());
     }
+
+    public AuthTokens refreshTokens(String refreshToken) {
+        try {
+            KeycloakTokenService.TokenResponse tokenResponse = keycloakTokenService.refresh(refreshToken);
+            if (tokenResponse != null && tokenResponse.access_token() != null && tokenResponse.refresh_token() != null) {
+                return new AuthTokens(tokenResponse.access_token(), tokenResponse.refresh_token());
+            }
+        } catch (RestClientException ignored) {
+            throw new BadCredentialsException("Invalid refresh token");
+        }
+        throw new BadCredentialsException("Invalid refresh token");
+    }
+
+    public record AuthTokens(String accessToken, String refreshToken) {}
 }
