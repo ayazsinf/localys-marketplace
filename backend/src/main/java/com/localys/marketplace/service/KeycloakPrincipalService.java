@@ -21,12 +21,12 @@ public class KeycloakPrincipalService {
 
     private final JwtDecoder jwtDecoder;
     private final UserRepository userRepository;
-    private final EmailService emailService;
+    private final AccountTokenService accountTokenService;
 
-    public KeycloakPrincipalService(JwtDecoder jwtDecoder, UserRepository userRepository, EmailService emailService) {
+    public KeycloakPrincipalService(JwtDecoder jwtDecoder, UserRepository userRepository, AccountTokenService accountTokenService) {
         this.jwtDecoder = jwtDecoder;
         this.userRepository = userRepository;
-        this.emailService = emailService;
+        this.accountTokenService = accountTokenService;
     }
 
     @Transactional
@@ -85,7 +85,7 @@ public class KeycloakPrincipalService {
         user.setRole(resolveDisplayRole(authorities));
         UserEntity saved = userRepository.save(user);
         if (isNew) {
-            emailService.sendWelcomeEmail(saved);
+            accountTokenService.sendWelcome(saved);
         }
         return saved;
     }

@@ -64,3 +64,7 @@ testem.log
 __screenshots__/
 
 
+
+# Database dumps: they hold real user data
+/*.sql
+*.dump

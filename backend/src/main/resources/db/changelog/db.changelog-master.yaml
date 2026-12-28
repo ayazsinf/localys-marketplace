@@ -563,3 +563,14 @@ databaseChangeLog:
             splitStatements: true
             stripComments: false
             endDelimiter: ;
+
+  - changeSet:
+      id: 050-account-tokens
+      author: claude
+      changes:
+        - sqlFile:
+            path: db/migration/V50__account_tokens.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;

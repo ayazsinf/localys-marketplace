@@ -2,9 +2,10 @@ import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { AuthService } from '../../service/auth.service';
 import { finalize } from 'rxjs';
+import { passwordRules } from '../../shared/password-rules';
 
 export interface AuthDialogData {
-  mode: 'login' | 'register';
+  mode: 'login' | 'register' | 'forgot';
 }
 
 export type AuthDialogResult = 'authenticated' | undefined;
@@ -25,7 +26,10 @@ export class AuthDialogComponent {
   username = '';
   email = '';
   password = '';
+  identifier = '';
+  /** Translation key of the error to show. */
   error = '';
+  resetSent = false;
   isSubmitting = false;
 
   constructor() {
@@ -36,14 +40,12 @@ export class AuthDialogComponent {
     return this.mode === 'register';
   }
 
+  get isForgotMode(): boolean {
+    return this.mode === 'forgot';
+  }
+
   get passwordRules() {
-    return [
-      { label: 'At least 8 characters', valid: this.password.length >= 8 },
-      { label: 'One uppercase letter', valid: /[A-Z]/.test(this.password) },
-      { label: 'One lowercase letter', valid: /[a-z]/.test(this.password) },
-      { label: 'One number', valid: /\d/.test(this.password) },
-      { label: 'One special character', valid: /[^A-Za-z0-9]/.test(this.password) }
-    ];
+    return passwordRules(this.password);
   }
 
   get isPasswordValid(): boolean {
@@ -56,16 +58,24 @@ export class AuthDialogComponent {
     }
     this.mode = mode;
     this.error = '';
+    this.resetSent = false;
+    if (mode === 'forgot' && !this.identifier) {
+      this.identifier = this.username.trim();
+    }
   }
 
   submit(): void {
+    if (this.isForgotMode) {
+      this.requestReset();
+      return;
+    }
     this.error = '';
     if (!this.username || !this.password || (this.isRegisterMode && !this.email)) {
-      this.error = 'Please fill in all required fields.';
+      this.error = 'AUTH.ERR_REQUIRED';
       return;
     }
     if (this.isRegisterMode && !this.isPasswordValid) {
-      this.error = 'Password does not meet the requirements.';
+      this.error = 'AUTH.ERR_PASSWORD_RULES';
       return;
     }
 
@@ -89,28 +99,55 @@ export class AuthDialogComponent {
     ).subscribe({
       next: () => this.dialogRef.close('authenticated'),
       error: error => {
-        this.error = this.resolveErrorMessage(error);
+        this.error = this.resolveErrorKey(error);
         this.cdr.detectChanges();
       }
     });
   }
 
-  private resolveErrorMessage(error: any): string {
+  private requestReset(): void {
+    this.error = '';
+    const identifier = this.identifier.trim();
+    if (!identifier) {
+      this.error = 'AUTH.ERR_REQUIRED';
+      return;
+    }
+    this.isSubmitting = true;
+    this.authService.forgotPassword(identifier).pipe(
+      finalize(() => {
+        this.isSubmitting = false;
+        this.cdr.detectChanges();
+      })
+    ).subscribe({
+      next: () => {
+        this.resetSent = true;
+      },
+      error: error => {
+        this.error = error?.status === 429 ? 'AUTH.ERR_TOO_MANY' : this.resolveErrorKey(error);
+      }
+    });
+  }
+
+  private resolveErrorKey(error: any): string {
     const code = error?.error?.code;
     if (code === 'USER_ALREADY_EXISTS') {
-      return 'Username or email already exists.';
+      return 'AUTH.ERR_USER_EXISTS';
     }
     if (code === 'BAD_CREDENTIALS') {
-      return 'Invalid username or password.';
+      return 'AUTH.ERR_BAD_CREDENTIALS';
     }
     if (code === 'AUTH_PROVIDER_UNAVAILABLE') {
-      return 'Authentication service is unavailable. Please try again.';
+      return 'AUTH.ERR_PROVIDER_UNAVAILABLE';
+    }
+    if (error?.status === 429) {
+      return 'AUTH.ERR_TOO_MANY';
     }
     if (error?.name === 'TimeoutError') {
-      return 'Authentication service did not respond. Please try again.';
+      return 'AUTH.ERR_TIMEOUT';
     }
-    return error?.error?.message || (this.isRegisterMode
-      ? 'Account could not be created.'
-      : 'Invalid username or password.');
+    if (this.isForgotMode) {
+      return 'AUTH.ERR_GENERIC';
+    }
+    return this.isRegisterMode ? 'AUTH.ERR_REGISTER_FAILED' : 'AUTH.ERR_BAD_CREDENTIALS';
   }
 }

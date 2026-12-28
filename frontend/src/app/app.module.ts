@@ -33,6 +33,9 @@ import { RatingFormComponent } from './components/rating-form/rating-form.compon
 import { PublicProfileComponent } from './pages/public-profile/public-profile.component';
 import { ListingWizardComponent } from './pages/listing-wizard/listing-wizard.component';
 import { OffersComponent } from './pages/offers/offers.component';
+import { ResetPasswordComponent } from './pages/reset-password/reset-password.component';
+import { VerifyEmailComponent } from './pages/verify-email/verify-email.component';
+import { VerifyEmailBannerComponent } from './components/verify-email-banner/verify-email-banner.component';
 import { SavedSearchesComponent } from './pages/saved-searches/saved-searches.component';
 import { AuthDialogComponent } from './components/auth-dialog/auth-dialog.component';
 import { HomeCarouselComponent } from './components/home-carousel/home-carousel.component';
@@ -83,6 +86,9 @@ import { CookieBannerComponent } from './components/cookie-banner/cookie-banner.
     PublicProfileComponent,
     ListingWizardComponent,
     OffersComponent,
+    ResetPasswordComponent,
+    VerifyEmailComponent,
+    VerifyEmailBannerComponent,
     CurrencyDisplayPipe,
     CategoryDisplayPipe
   ],
@@ -97,6 +103,7 @@ import { CookieBannerComponent } from './components/cookie-banner/cookie-banner.
   ],
   exports: [
     NavbarComponent,
+    VerifyEmailBannerComponent,
     SiteFooterComponent,
     CookieBannerComponent,
     SidebarComponent,

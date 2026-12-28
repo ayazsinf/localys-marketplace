@@ -229,6 +229,18 @@ public class GlobalExceptionHandler {
             ApiError error = new ApiError("INVALID_SAVED_SEARCH", ex.getMessage() + ".");
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
         }
+        if (message.equals("invalid or expired link")) {
+            ApiError error = new ApiError("INVALID_TOKEN", "This link is invalid or has expired.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        }
+        if (message.equals("email already verified")) {
+            ApiError error = new ApiError("EMAIL_ALREADY_VERIFIED", "Your email address is already confirmed.");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+        }
+        if (message.equals("email is missing")) {
+            ApiError error = new ApiError("EMAIL_MISSING", "Add an email address to your profile first.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        }
         if (message.equals("user not found")) {
             ApiError error = new ApiError("USER_NOT_FOUND", "User not found.");
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);

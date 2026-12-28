@@ -2,7 +2,7 @@
   <div class="auth-tabs" role="tablist">
     <button
       type="button"
-      [class.active]="!isRegisterMode"
+      [class.active]="mode === 'login'"
       (click)="switchMode('login')">
       {{ 'AUTH.SIGN_IN' | translate }}
     </button>
@@ -14,57 +14,96 @@
     </button>
   </div>
 
-  <h2>{{ (isRegisterMode ? 'AUTH.CREATE_ACCOUNT_TITLE' : 'AUTH.LOGIN_TITLE') | translate }}</h2>
+  <ng-container *ngIf="isForgotMode; else credentials">
+    <h2>{{ 'AUTH.FORGOT_TITLE' | translate }}</h2>
 
-  <form (ngSubmit)="submit()">
-    <label>
-      {{ 'AUTH.USERNAME' | translate }}
-      <input
-        type="text"
-        name="username"
-        autocomplete="username"
-        [(ngModel)]="username"
-        required />
-    </label>
-
-    <label *ngIf="isRegisterMode">
-      {{ 'AUTH.EMAIL' | translate }}
-      <input
-        type="email"
-        name="email"
-        autocomplete="email"
-        [(ngModel)]="email"
-        required />
-    </label>
-
-    <label>
-      {{ 'AUTH.PASSWORD' | translate }}
-      <input
-        type="password"
-        name="password"
-        [autocomplete]="isRegisterMode ? 'new-password' : 'current-password'"
-        [(ngModel)]="password"
-        required />
-    </label>
-
-    <div class="password-rules" *ngIf="isRegisterMode">
-      <div
-        class="password-rule"
-        *ngFor="let rule of passwordRules"
-        [class.valid]="rule.valid">
-        <span>{{ rule.valid ? 'OK' : '-' }}</span>
-        {{ rule.label }}
-      </div>
+    <div class="auth-success" *ngIf="resetSent; else forgotForm" role="status">
+      {{ 'AUTH.FORGOT_SENT' | translate }}
     </div>
 
-    <div class="auth-error" *ngIf="error">{{ error }}</div>
+    <ng-template #forgotForm>
+      <p class="auth-intro">{{ 'AUTH.FORGOT_INTRO' | translate }}</p>
+      <form (ngSubmit)="submit()">
+        <label>
+          {{ 'AUTH.IDENTIFIER' | translate }}
+          <input
+            type="text"
+            name="identifier"
+            autocomplete="username"
+            [(ngModel)]="identifier"
+            required />
+        </label>
 
-    <button type="submit" class="submit" [disabled]="isSubmitting || (isRegisterMode && !isPasswordValid)">
-      {{
-        isSubmitting
-          ? ((isRegisterMode ? 'AUTH.REGISTERING' : 'COMMON.LOADING') | translate)
-          : ((isRegisterMode ? 'AUTH.REGISTER' : 'AUTH.LOGIN') | translate)
-      }}
+        <div class="auth-error" *ngIf="error">{{ error | translate }}</div>
+
+        <button type="submit" class="submit" [disabled]="isSubmitting">
+          {{ (isSubmitting ? 'AUTH.SENDING' : 'AUTH.FORGOT_SUBMIT') | translate }}
+        </button>
+      </form>
+    </ng-template>
+
+    <button type="button" class="text-link" (click)="switchMode('login')">
+      {{ 'AUTH.BACK_TO_LOGIN' | translate }}
     </button>
-  </form>
+  </ng-container>
+
+  <ng-template #credentials>
+    <h2>{{ (isRegisterMode ? 'AUTH.CREATE_ACCOUNT_TITLE' : 'AUTH.LOGIN_TITLE') | translate }}</h2>
+
+    <form (ngSubmit)="submit()">
+      <label>
+        {{ 'AUTH.USERNAME' | translate }}
+        <input
+          type="text"
+          name="username"
+          autocomplete="username"
+          [(ngModel)]="username"
+          required />
+      </label>
+
+      <label *ngIf="isRegisterMode">
+        {{ 'AUTH.EMAIL' | translate }}
+        <input
+          type="email"
+          name="email"
+          autocomplete="email"
+          [(ngModel)]="email"
+          required />
+      </label>
+
+      <label>
+        {{ 'AUTH.PASSWORD' | translate }}
+        <input
+          type="password"
+          name="password"
+          [autocomplete]="isRegisterMode ? 'new-password' : 'current-password'"
+          [(ngModel)]="password"
+          required />
+      </label>
+
+      <button type="button" class="text-link forgot" *ngIf="!isRegisterMode" (click)="switchMode('forgot')">
+        {{ 'AUTH.FORGOT_LINK' | translate }}
+      </button>
+
+      <div class="password-rules" *ngIf="isRegisterMode">
+        <div
+          class="password-rule"
+          *ngFor="let rule of passwordRules"
+          [class.valid]="rule.valid">
+          <span>{{ rule.valid ? 'OK' : '-' }}</span>
+          {{ rule.label | translate }}
+        </div>
+      </div>
+
+      <div class="auth-error" *ngIf="error">{{ error | translate }}</div>
+
+      <button type="submit" class="submit" [disabled]="isSubmitting || (isRegisterMode && !isPasswordValid)">
+        {{
+          isSubmitting
+            ? ((isRegisterMode ? 'AUTH.REGISTERING' : 'COMMON.LOADING') | translate)
+            : ((isRegisterMode ? 'AUTH.REGISTER' : 'AUTH.LOGIN') | translate)
+        }}
+      </button>
+    </form>
+  </ng-template>
 </div>

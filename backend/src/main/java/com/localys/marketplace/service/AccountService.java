@@ -109,6 +109,7 @@ public class AccountService {
         jdbc.update("delete from notifications where user_id = ?", userId);
         jdbc.update("delete from contact_messages where user_id = ?", userId);
         jdbc.update("delete from push_subscriptions where user_id = ?", userId);
+        jdbc.update("delete from account_tokens where user_id = ?", userId);
         jdbc.update("delete from user_blocks where blocker_id = ? or blocked_id = ?", userId, userId);
         jdbc.update("delete from cart_items where cart_id in (select id from carts where user_id = ? and status = 'ACTIVE')", userId);
         jdbc.update("delete from carts where user_id = ? and status = 'ACTIVE'", userId);

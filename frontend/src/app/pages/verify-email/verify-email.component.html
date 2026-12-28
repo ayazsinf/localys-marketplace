@@ -1,0 +1,32 @@
+<section class="account-status" [ngSwitch]="state">
+  <ng-container *ngSwitchCase="'working'">
+    <h1>{{ 'AUTH.VERIFY_TITLE' | translate }}</h1>
+  </ng-container>
+
+  <ng-container *ngSwitchCase="'done'">
+    <span class="material-icons icon">mark_email_read</span>
+    <h1>{{ 'AUTH.VERIFY_DONE_TITLE' | translate }}</h1>
+    <p>{{ 'AUTH.VERIFY_DONE_BODY' | translate }}</p>
+  </ng-container>
+
+  <ng-container *ngSwitchCase="'invalid'">
+    <span class="material-icons icon warn">link_off</span>
+    <h1>{{ 'AUTH.LINK_INVALID_TITLE' | translate }}</h1>
+    <p>{{ 'AUTH.VERIFY_INVALID_BODY' | translate }}</p>
+  </ng-container>
+
+  <ng-container *ngSwitchCase="'taken'">
+    <span class="material-icons icon warn">error</span>
+    <h1>{{ 'AUTH.LINK_INVALID_TITLE' | translate }}</h1>
+    <p>{{ 'AUTH.VERIFY_EMAIL_TAKEN' | translate }}</p>
+  </ng-container>
+
+  <ng-container *ngSwitchCase="'error'">
+    <span class="material-icons icon warn">error</span>
+    <h1>{{ 'AUTH.ERR_GENERIC' | translate }}</h1>
+  </ng-container>
+
+  <div class="actions" *ngIf="state !== 'working'">
+    <a routerLink="/" class="primary">{{ 'ACCOUNT_STATUS.HOME' | translate }}</a>
+  </div>
+</section>

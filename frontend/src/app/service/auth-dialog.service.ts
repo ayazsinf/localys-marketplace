@@ -17,6 +17,10 @@ export class AuthDialogService {
     return this.open('register');
   }
 
+  openForgotPassword(): Observable<boolean> {
+    return this.open('forgot');
+  }
+
   private open(mode: AuthDialogData['mode']): Observable<boolean> {
     const ref = this.dialog.open<AuthDialogComponent, AuthDialogData, AuthDialogResult>(AuthDialogComponent, {
       width: '420px',

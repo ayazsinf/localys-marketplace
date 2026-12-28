@@ -22,6 +22,7 @@ interface RouteSeo {
   imports: [CommonModule, RouterOutlet, AppModule],
   template: `
     <app-navbar></app-navbar>
+    <app-verify-email-banner></app-verify-email-banner>
     <div class="global-loader" *ngIf="loading$ | async" aria-live="polite" aria-busy="true">
       <div class="spinner" role="status" [attr.aria-label]="'COMMON.LOADING' | translate"></div>
     </div>

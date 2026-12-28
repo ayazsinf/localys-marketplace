@@ -81,12 +81,43 @@ public class KeycloakAdminService {
                 .retrieve()
                 .toBodilessEntity();
         if (!enabled) {
-            restClient.post()
-                    .uri("/admin/realms/{realm}/users/{id}/logout", properties.realmName(), keycloakUserId)
-                    .header(HttpHeaders.AUTHORIZATION, bearer(accessToken))
-                    .retrieve()
-                    .toBodilessEntity();
+            logout(accessToken, keycloakUserId);
         }
+    }
+
+    /** Sets a new password and ends every session, so a stolen session dies with the old password. */
+    public void resetPassword(String keycloakUserId, String newPassword) {
+        String accessToken = adminAccessToken();
+        restClient.put()
+                .uri("/admin/realms/{realm}/users/{id}/reset-password", properties.realmName(), keycloakUserId)
+                .header(HttpHeaders.AUTHORIZATION, bearer(accessToken))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("type", "password", "value", newPassword, "temporary", false))
+                .retrieve()
+                .toBodilessEntity();
+        logout(accessToken, keycloakUserId);
+    }
+
+    /**
+     * Records that the user proved they own {@code email}. The address is written too: the profile
+     * page can change the email in the application only, and the token must carry the verified one.
+     */
+    public void markEmailVerified(String keycloakUserId, String email) {
+        restClient.put()
+                .uri("/admin/realms/{realm}/users/{id}", properties.realmName(), keycloakUserId)
+                .header(HttpHeaders.AUTHORIZATION, bearer(adminAccessToken()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("email", email, "emailVerified", true))
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    private void logout(String accessToken, String keycloakUserId) {
+        restClient.post()
+                .uri("/admin/realms/{realm}/users/{id}/logout", properties.realmName(), keycloakUserId)
+                .header(HttpHeaders.AUTHORIZATION, bearer(accessToken))
+                .retrieve()
+                .toBodilessEntity();
     }
 
     private Map<String, Object> userPayload(RegisterUserRequest request) {

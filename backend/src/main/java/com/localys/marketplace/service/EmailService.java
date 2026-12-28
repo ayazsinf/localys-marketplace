@@ -31,12 +31,31 @@ public class EmailService {
         this.publicUrl = publicUrl.endsWith("/") ? publicUrl.substring(0, publicUrl.length() - 1) : publicUrl;
     }
 
-    public void sendWelcomeEmail(UserEntity user) {
+    /** {@code verifyLink} (relative) is added when the address still has to be confirmed. */
+    public void sendWelcomeEmail(UserEntity user, String verifyLink) {
         if (user == null) {
             return;
         }
         String subject = localizationService.message("email.welcome.subject");
         String body = localizationService.message("email.welcome.body", safeName(user));
+        if (verifyLink != null) {
+            body += "\n\n" + localizationService.message("email.welcome.verify", absoluteUrl(verifyLink));
+        }
+        sendEmail(user.getEmail(), subject, body);
+    }
+
+    /** Sent whatever the user's preferences: it is about the account itself. */
+    public void sendVerifyEmail(UserEntity user, String verifyLink) {
+        String subject = localizationService.message("email.verify.subject");
+        String body = localizationService.message("email.verify.body", safeName(user), absoluteUrl(verifyLink));
+        sendEmail(user.getEmail(), subject, body);
+    }
+
+    /** Names the username too: people who forgot their password often forgot it as well. */
+    public void sendPasswordResetEmail(UserEntity user, String resetLink) {
+        String subject = localizationService.message("email.password-reset.subject");
+        String body = localizationService.message(
+                "email.password-reset.body", safeName(user), user.getUsername(), absoluteUrl(resetLink));
         sendEmail(user.getEmail(), subject, body);
     }
 

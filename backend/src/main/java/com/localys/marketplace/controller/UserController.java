@@ -8,6 +8,7 @@ import com.localys.marketplace.model.enums.EmailCategory;
 import com.localys.marketplace.repository.AddressRepository;
 import com.localys.marketplace.repository.UserRepository;
 import com.localys.marketplace.service.AccountService;
+import com.localys.marketplace.service.AccountTokenService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -39,11 +40,24 @@ public class UserController {
     private final UserRepository userRepository;
     private final AddressRepository addressRepository;
     private final AccountService accountService;
+    private final AccountTokenService accountTokenService;
 
-    public UserController(UserRepository userRepository, AddressRepository addressRepository, AccountService accountService) {
+    public UserController(UserRepository userRepository, AddressRepository addressRepository,
+                          AccountService accountService, AccountTokenService accountTokenService) {
         this.userRepository = userRepository;
         this.addressRepository = addressRepository;
         this.accountService = accountService;
+        this.accountTokenService = accountTokenService;
+    }
+
+    /** Sends a new confirmation link to the address on the profile. */
+    @PostMapping("/me/verification-email")
+    public ResponseEntity<Void> resendVerificationEmail(@AuthenticationPrincipal CustomUserDetails principal) {
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+        accountTokenService.resendVerification(principal.getUserId());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/me")
@@ -367,7 +381,8 @@ public class UserController {
             OffsetDateTime updatedAt,
             List<AddressResponse> addresses,
             boolean vacationMode,
-            String vacationMessage
+            String vacationMessage,
+            boolean emailVerified
     ) {
         public static UserProfileResponse from(UserEntity user) {
             String role = user.getRole() != null ? user.getRole().name() : null;
@@ -394,7 +409,8 @@ public class UserController {
                     user.getUpdatedAt(),
                     addresses,
                     user.isVacationMode(),
-                    user.getVacationMessage()
+                    user.getVacationMessage(),
+                    user.isEmailVerified()
             );
         }
     }

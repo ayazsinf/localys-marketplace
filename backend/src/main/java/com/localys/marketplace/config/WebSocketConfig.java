@@ -32,7 +32,10 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws")
-                .setAllowedOrigins("http://localhost:4200", "http://localhost:4300")
+                // Same-origin requests pass anyway; listing the sites keeps them working if a proxy drops X-Forwarded-Proto.
+                .setAllowedOrigins("http://localhost:4200", "http://localhost:4300",
+                        "https://localys.shop", "https://www.localys.shop", "https://uat.localys.shop",
+                        "http://51.255.200.173:18080", "http://51.255.200.173:28080")
                 .setHandshakeHandler(new JwtHandshakeHandler())
                 .addInterceptors(new JwtHandshakeInterceptor(keycloakPrincipalService))
                 .withSockJS();

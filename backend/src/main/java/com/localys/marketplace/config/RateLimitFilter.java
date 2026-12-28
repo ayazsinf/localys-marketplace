@@ -36,6 +36,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
     static final List<Rule> RULES = List.of(
             new Rule("login", "POST", "/auth/login", 10, Duration.ofMinutes(5), Scope.IP),
             new Rule("register", "POST", "/auth/register", 5, Duration.ofHours(1), Scope.IP),
+            new Rule("password-forgot", "POST", "/auth/password/forgot", 5, Duration.ofHours(1), Scope.IP),
+            new Rule("password-reset", "POST", "/auth/password/reset", 10, Duration.ofHours(1), Scope.IP),
+            new Rule("email-verify", "POST", "/auth/email/verify", 20, Duration.ofHours(1), Scope.IP),
+            new Rule("email-verify-resend", "POST", "/api/users/me/verification-email", 5, Duration.ofHours(1), Scope.USER),
             new Rule("contact", "POST", "/api/contact", 5, Duration.ofHours(1), Scope.IP),
             new Rule("listing-views", "POST", "/api/products/*/view", 300, Duration.ofHours(1), Scope.IP),
             new Rule("listing-create", "POST", "/api/listings", 30, Duration.ofDays(1), Scope.USER),

@@ -28,6 +28,8 @@ import {SavedSearchesComponent} from "./pages/saved-searches/saved-searches.comp
 import {PublicProfileComponent} from "./pages/public-profile/public-profile.component";
 import {ListingWizardComponent} from "./pages/listing-wizard/listing-wizard.component";
 import {OffersComponent} from "./pages/offers/offers.component";
+import {ResetPasswordComponent} from "./pages/reset-password/reset-password.component";
+import {VerifyEmailComponent} from "./pages/verify-email/verify-email.component";
 
 export const routes: Routes = [
   { path: '', component: HomeComponent, data: { seo: {} } },
@@ -49,6 +51,9 @@ export const routes: Routes = [
   { path: 'admin/users', component: AdminUsersComponent, canActivate: [authGuard] },
   { path: 'admin/contact', component: AdminContactComponent, canActivate: [authGuard] },
   { path: 'account-status', component: AccountStatusComponent },
+  // Opened from email links; no route SEO data, so they stay out of search results.
+  { path: 'reset-password', component: ResetPasswordComponent },
+  { path: 'verify-email', component: VerifyEmailComponent },
   { path: 'legal/:page', component: LegalComponent, data: { seo: { manual: true } } },
   { path: 'wallet', component: WalletComponent, canActivate: [authGuard] },
   { path: 'cart', component: CartComponent, canActivate: [authGuard] },

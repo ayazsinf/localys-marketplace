@@ -1,6 +1,10 @@
 package com.localys.marketplace.controller;
 
+import com.localys.marketplace.dto.AccountTokenRequest;
+import com.localys.marketplace.dto.ForgotPasswordRequest;
 import com.localys.marketplace.dto.RegisterUserRequest;
+import com.localys.marketplace.dto.ResetPasswordRequest;
+import com.localys.marketplace.service.AccountTokenService;
 import com.localys.marketplace.model.LoginRequest;
 import com.localys.marketplace.service.AuthService;
 import jakarta.validation.Valid;
@@ -24,9 +28,11 @@ public class AuthController {
     private static final Duration REFRESH_TTL = Duration.ofDays(7);
 
     private final AuthService authService;
+    private final AccountTokenService accountTokenService;
 
-    public AuthController(AuthService service) {
+    public AuthController(AuthService service, AccountTokenService accountTokenService) {
         this.authService = service;
+        this.accountTokenService = accountTokenService;
     }
 
     @PostMapping("/login")
@@ -69,6 +75,26 @@ public class AuthController {
         response.addHeader(HttpHeaders.SET_COOKIE, buildCookie(ACCESS_COOKIE, "", Duration.ZERO, request).toString());
         response.addHeader(HttpHeaders.SET_COOKIE, buildCookie(REFRESH_COOKIE, "", Duration.ZERO, request).toString());
         response.addHeader(HttpHeaders.SET_COOKIE, buildCookie(LEGACY_SESSION_COOKIE, "", Duration.ZERO, request).toString());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Always 204: the answer must not tell whether an account exists. */
+    @PostMapping("/password/forgot")
+    public ResponseEntity<Void> forgotPassword(@RequestBody ForgotPasswordRequest request) {
+        accountTokenService.requestPasswordReset(request.identifier());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/password/reset")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        accountTokenService.resetPassword(request.token(), request.password());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Public: the link is often opened on another device than the one signed in. */
+    @PostMapping("/email/verify")
+    public ResponseEntity<Void> verifyEmail(@RequestBody AccountTokenRequest request) {
+        accountTokenService.verifyEmail(request.token());
         return ResponseEntity.noContent().build();
     }
 
