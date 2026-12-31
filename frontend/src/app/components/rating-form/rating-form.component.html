@@ -19,7 +19,7 @@
     maxlength="1000"
     [name]="'review-comment-' + orderItemId"
     [(ngModel)]="draftComment"
-    [placeholder]="'REVIEWS.COMMENT_PLACEHOLDER' | translate"></textarea>
+    [placeholder]="'REVIEWS.COMMENT_PLACEHOLDER' | translate" [attr.aria-label]="'REVIEWS.COMMENT_PLACEHOLDER' | translate"></textarea>
   <button type="submit" class="primary" [disabled]="!draftRating || isSubmitting">
     {{ 'REVIEWS.SUBMIT' | translate }}
   </button>

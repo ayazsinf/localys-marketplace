@@ -10,7 +10,7 @@ import { CookieNoticeService } from '../../service/cookie-notice.service';
       <p>
         <strong>{{ 'COOKIES.TITLE' | translate }}</strong>
         {{ 'COOKIES.TEXT' | translate }}
-        <a routerLink="/legal/privacy" fragment="cookies">{{ 'COOKIES.MORE' | translate }}</a>
+        <a routerLink="/legal/cookies">{{ 'COOKIES.MORE' | translate }}</a>
       </p>
       <button type="button" (click)="notice.acknowledge()">{{ 'COOKIES.OK' | translate }}</button>
     </div>

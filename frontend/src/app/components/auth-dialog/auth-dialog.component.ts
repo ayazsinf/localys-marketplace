@@ -3,6 +3,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { AuthService } from '../../service/auth.service';
 import { finalize } from 'rxjs';
 import { passwordRules } from '../../shared/password-rules';
+import { LEGAL_INFO } from '../../shared/legal-info';
 
 export interface AuthDialogData {
   mode: 'login' | 'register' | 'forgot';
@@ -26,6 +27,7 @@ export class AuthDialogComponent {
   username = '';
   email = '';
   password = '';
+  acceptTerms = false;
   identifier = '';
   /** Translation key of the error to show. */
   error = '';
@@ -78,13 +80,19 @@ export class AuthDialogComponent {
       this.error = 'AUTH.ERR_PASSWORD_RULES';
       return;
     }
+    if (this.isRegisterMode && !this.acceptTerms) {
+      this.error = 'AUTH.ERR_ACCEPT_TERMS';
+      return;
+    }
 
     this.isSubmitting = true;
     const request$ = this.isRegisterMode
       ? this.authService.register({
           username: this.username.trim(),
           email: this.email.trim(),
-          password: this.password
+          password: this.password,
+          acceptTerms: this.acceptTerms,
+          termsVersion: LEGAL_INFO.updated
         })
       : this.authService.login({
           username: this.username.trim(),

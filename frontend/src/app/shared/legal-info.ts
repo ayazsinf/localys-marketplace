@@ -14,7 +14,9 @@ export const LEGAL_INFO = {
   director: '[Publication director name]',
   email: '[contact email]',
   host: '[Host name, address and phone number]',
-  updated: '2026-12-20'
+  // Consumer mediator the operator has joined (Code de la consommation, L612-1): name and website.
+  mediator: '[Consumer mediator name and website]',
+  updated: '2026-12-31'
 } as const;
 
 export type LegalInfo = typeof LEGAL_INFO;

@@ -24,7 +24,7 @@ public class SitemapService {
     static final int MAX_PROFILES = 4_000;
 
     private static final List<String> STATIC_PAGES = List.of(
-            "/", "/categories", "/about", "/contact", "/legal/terms", "/legal/privacy", "/legal/legal-notice");
+            "/", "/categories", "/about", "/contact", "/legal/terms", "/legal/privacy", "/legal/cookies", "/legal/legal-notice");
     private static final Locale TURKISH = Locale.forLanguageTag("tr");
     private static final Pattern MARKS = Pattern.compile("\\p{M}+");
     private static final Pattern NON_ALNUM = Pattern.compile("[^a-z0-9]+");

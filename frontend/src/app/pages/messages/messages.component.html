@@ -11,7 +11,7 @@
         <input
           type="search"
           [(ngModel)]="searchQuery"
-          [placeholder]="'MESSAGES.SEARCH_PLACEHOLDER' | translate" />
+          [placeholder]="'MESSAGES.SEARCH_PLACEHOLDER' | translate"  [attr.aria-label]="'MESSAGES.SEARCH_PLACEHOLDER' | translate" />
       </div>
 
       <div class="threads">
@@ -98,7 +98,7 @@
             [ngModel]="draftMessage"
             (ngModelChange)="onDraftChange($event)"
             (keydown.enter)="sendMessage()"
-            [placeholder]="'MESSAGES.NEW_MESSAGE_PLACEHOLDER' | translate" />
+            [placeholder]="'MESSAGES.NEW_MESSAGE_PLACEHOLDER' | translate"  [attr.aria-label]="'MESSAGES.NEW_MESSAGE_PLACEHOLDER' | translate" />
           <button class="primary-btn" type="button" (click)="sendMessage()">
             {{ 'MESSAGES.SEND' | translate }}
           </button>

@@ -43,15 +43,15 @@
       <div *ngIf="isEditingBasic" class="inline-editor">
         <div class="inline-row">
           <span class="label">{{ 'PROFILE.LABEL_DISPLAY_NAME' | translate }}</span>
-          <input type="text" [(ngModel)]="basicForm.displayName" name="displayName">
+          <input type="text" [(ngModel)]="basicForm.displayName" name="displayName" [attr.aria-label]="'PROFILE.LABEL_DISPLAY_NAME' | translate">
         </div>
         <div class="inline-row">
           <span class="label">{{ 'PROFILE.LABEL_EMAIL' | translate }}</span>
-          <input type="email" [(ngModel)]="basicForm.email" name="email">
+          <input type="email" [(ngModel)]="basicForm.email" name="email" [attr.aria-label]="'PROFILE.LABEL_EMAIL' | translate">
         </div>
         <div class="inline-row">
           <span class="label">{{ 'PROFILE.LABEL_PHONE' | translate }}</span>
-          <input type="text" [(ngModel)]="basicForm.phone" name="phone">
+          <input type="text" [(ngModel)]="basicForm.phone" name="phone" [attr.aria-label]="'PROFILE.LABEL_PHONE' | translate">
         </div>
         <div class="form-actions">
           <button type="button" class="btn-ghost" (click)="cancelEditingBasic()">
@@ -108,16 +108,16 @@
             <div>{{ address.country }}</div>
           </div>
           <div *ngIf="editingAddressId === address.id" class="address-editor">
-            <input type="text" [(ngModel)]="addressForm.label" placeholder="{{ 'PROFILE.ADDRESS_LABEL' | translate }}">
-            <input type="text" [(ngModel)]="addressForm.fullName" placeholder="{{ 'PROFILE.ADDRESS_FULL_NAME' | translate }}">
-            <input type="text" [(ngModel)]="addressForm.phone" placeholder="{{ 'PROFILE.ADDRESS_PHONE' | translate }}">
-            <input type="text" [(ngModel)]="addressForm.line1" placeholder="{{ 'PROFILE.ADDRESS_LINE1' | translate }}">
-            <input type="text" [(ngModel)]="addressForm.line2" placeholder="{{ 'PROFILE.ADDRESS_LINE2' | translate }}">
+            <input type="text" [(ngModel)]="addressForm.label" placeholder="{{ 'PROFILE.ADDRESS_LABEL' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_LABEL' | translate">
+            <input type="text" [(ngModel)]="addressForm.fullName" placeholder="{{ 'PROFILE.ADDRESS_FULL_NAME' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_FULL_NAME' | translate">
+            <input type="text" [(ngModel)]="addressForm.phone" placeholder="{{ 'PROFILE.ADDRESS_PHONE' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_PHONE' | translate">
+            <input type="text" [(ngModel)]="addressForm.line1" placeholder="{{ 'PROFILE.ADDRESS_LINE1' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_LINE1' | translate">
+            <input type="text" [(ngModel)]="addressForm.line2" placeholder="{{ 'PROFILE.ADDRESS_LINE2' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_LINE2' | translate">
             <div class="address-editor-row">
-              <input type="text" [(ngModel)]="addressForm.city" placeholder="{{ 'PROFILE.ADDRESS_CITY' | translate }}">
-              <input type="text" [(ngModel)]="addressForm.postalCode" placeholder="{{ 'PROFILE.ADDRESS_POSTAL' | translate }}">
+              <input type="text" [(ngModel)]="addressForm.city" placeholder="{{ 'PROFILE.ADDRESS_CITY' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_CITY' | translate">
+              <input type="text" [(ngModel)]="addressForm.postalCode" placeholder="{{ 'PROFILE.ADDRESS_POSTAL' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_POSTAL' | translate">
             </div>
-            <input type="text" [(ngModel)]="addressForm.country" placeholder="{{ 'PROFILE.ADDRESS_COUNTRY' | translate }}">
+            <input type="text" [(ngModel)]="addressForm.country" placeholder="{{ 'PROFILE.ADDRESS_COUNTRY' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_COUNTRY' | translate">
             <div class="address-flags">
               <label class="checkbox">
                 <input type="checkbox" [(ngModel)]="addressForm.defaultShipping">
@@ -164,16 +164,16 @@
       </div>
       <div class="address-item address-item--new" *ngIf="isAddingAddress">
         <div class="address-editor">
-          <input type="text" [(ngModel)]="addressForm.label" placeholder="{{ 'PROFILE.ADDRESS_LABEL' | translate }}">
-          <input type="text" [(ngModel)]="addressForm.fullName" placeholder="{{ 'PROFILE.ADDRESS_FULL_NAME' | translate }}">
-          <input type="text" [(ngModel)]="addressForm.phone" placeholder="{{ 'PROFILE.ADDRESS_PHONE' | translate }}">
-          <input type="text" [(ngModel)]="addressForm.line1" placeholder="{{ 'PROFILE.ADDRESS_LINE1' | translate }}">
-          <input type="text" [(ngModel)]="addressForm.line2" placeholder="{{ 'PROFILE.ADDRESS_LINE2' | translate }}">
+          <input type="text" [(ngModel)]="addressForm.label" placeholder="{{ 'PROFILE.ADDRESS_LABEL' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_LABEL' | translate">
+          <input type="text" [(ngModel)]="addressForm.fullName" placeholder="{{ 'PROFILE.ADDRESS_FULL_NAME' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_FULL_NAME' | translate">
+          <input type="text" [(ngModel)]="addressForm.phone" placeholder="{{ 'PROFILE.ADDRESS_PHONE' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_PHONE' | translate">
+          <input type="text" [(ngModel)]="addressForm.line1" placeholder="{{ 'PROFILE.ADDRESS_LINE1' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_LINE1' | translate">
+          <input type="text" [(ngModel)]="addressForm.line2" placeholder="{{ 'PROFILE.ADDRESS_LINE2' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_LINE2' | translate">
           <div class="address-editor-row">
-            <input type="text" [(ngModel)]="addressForm.city" placeholder="{{ 'PROFILE.ADDRESS_CITY' | translate }}">
-            <input type="text" [(ngModel)]="addressForm.postalCode" placeholder="{{ 'PROFILE.ADDRESS_POSTAL' | translate }}">
+            <input type="text" [(ngModel)]="addressForm.city" placeholder="{{ 'PROFILE.ADDRESS_CITY' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_CITY' | translate">
+            <input type="text" [(ngModel)]="addressForm.postalCode" placeholder="{{ 'PROFILE.ADDRESS_POSTAL' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_POSTAL' | translate">
           </div>
-          <input type="text" [(ngModel)]="addressForm.country" placeholder="{{ 'PROFILE.ADDRESS_COUNTRY' | translate }}">
+          <input type="text" [(ngModel)]="addressForm.country" placeholder="{{ 'PROFILE.ADDRESS_COUNTRY' | translate }}" [attr.aria-label]="'PROFILE.ADDRESS_COUNTRY' | translate">
           <div class="address-flags">
             <label class="checkbox">
               <input type="checkbox" [(ngModel)]="addressForm.defaultShipping">
@@ -206,11 +206,11 @@
       <div class="inline-editor" *ngIf="isEditingPreferences">
         <div class="inline-row">
           <span class="label">{{ 'PROFILE.LABEL_LANGUAGE' | translate }}</span>
-          <input type="text" [(ngModel)]="preferencesForm.language">
+          <input type="text" [(ngModel)]="preferencesForm.language" [attr.aria-label]="'PROFILE.LABEL_LANGUAGE' | translate">
         </div>
         <div class="inline-row">
           <span class="label">{{ 'PROFILE.LABEL_CURRENCY' | translate }}</span>
-          <input type="text" [(ngModel)]="preferencesForm.currency">
+          <input type="text" [(ngModel)]="preferencesForm.currency" [attr.aria-label]="'PROFILE.LABEL_CURRENCY' | translate">
         </div>
         <div class="form-actions">
           <button type="button" class="btn-ghost" (click)="cancelEditingPreferences()">
@@ -302,7 +302,7 @@
         {{ 'VACATION.TOGGLE' | translate }}
       </label>
       <textarea *ngIf="vacationMode" rows="2" maxlength="300" class="vacation-message"
-                [(ngModel)]="vacationMessage" [placeholder]="'VACATION.MESSAGE_PLACEHOLDER' | translate"></textarea>
+                [(ngModel)]="vacationMessage" [placeholder]="'VACATION.MESSAGE_PLACEHOLDER' | translate" [attr.aria-label]="'VACATION.MESSAGE_PLACEHOLDER' | translate"></textarea>
       <div class="card-actions">
         <span class="muted" *ngIf="vacationSaved">{{ 'VACATION.SAVED' | translate }}</span>
         <button type="button" class="btn-secondary" [disabled]="isSavingVacation" (click)="saveVacation()">

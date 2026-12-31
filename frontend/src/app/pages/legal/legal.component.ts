@@ -7,19 +7,23 @@ import { LEGAL_INFO } from '../../shared/legal-info';
 
 interface LegalPage {
   /** Translation namespace under LEGAL. */
-  key: 'TERMS' | 'PRIVACY' | 'NOTICE';
+  key: 'TERMS' | 'PRIVACY' | 'NOTICE' | 'COOKIES';
   sections: string[];
 }
 
 const PAGES: Record<string, LegalPage> = {
   terms: {
     key: 'TERMS',
-    sections: ['ABOUT', 'ACCOUNT', 'LISTINGS', 'PROHIBITED', 'TRANSACTIONS', 'PAYMENTS', 'MESSAGING',
-      'MODERATION', 'LIABILITY', 'CLOSING', 'LAW']
+    sections: ['ABOUT', 'ACCOUNT', 'LISTINGS', 'PROHIBITED', 'PROFESSIONALS', 'TRANSACTIONS', 'PAYMENTS',
+      'REFUNDS', 'RANKING', 'REVIEWS', 'MESSAGING', 'MODERATION', 'LIABILITY', 'CLOSING', 'LAW']
   },
   privacy: {
     key: 'PRIVACY',
     sections: ['CONTROLLER', 'DATA', 'PURPOSES', 'RECIPIENTS', 'RETENTION', 'RIGHTS', 'COOKIES', 'TRANSFERS', 'SECURITY']
+  },
+  cookies: {
+    key: 'COOKIES',
+    sections: ['WHAT', 'LIST', 'THIRD_PARTY', 'MANAGE', 'CHANGES']
   },
   'legal-notice': {
     key: 'NOTICE',
@@ -27,7 +31,7 @@ const PAGES: Record<string, LegalPage> = {
   }
 };
 
-/** Terms of use, privacy policy and legal notice; the text lives in the translation files. */
+/** Terms of use, privacy policy, cookie policy and legal notice; the text lives in the translation files. */
 @Component({
   selector: 'app-legal',
   templateUrl: './legal.component.html',

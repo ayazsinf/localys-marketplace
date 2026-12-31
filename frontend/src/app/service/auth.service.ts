@@ -17,6 +17,9 @@ export interface RegisterRequest {
   username: string;
   email: string;
   password: string;
+  acceptTerms: boolean;
+  /** Version of the terms shown on the form, kept with the acceptance. */
+  termsVersion: string;
 }
 
 interface SessionUser {

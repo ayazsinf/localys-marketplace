@@ -5,7 +5,7 @@
   </header>
 
   <form class="user-search" (ngSubmit)="search()">
-    <input type="search" name="q" [(ngModel)]="query" [placeholder]="'ADMIN_USERS.SEARCH_PLACEHOLDER' | translate">
+    <input type="search" name="q" [(ngModel)]="query" [placeholder]="'ADMIN_USERS.SEARCH_PLACEHOLDER' | translate" [attr.aria-label]="'ADMIN_USERS.SEARCH_PLACEHOLDER' | translate">
     <button type="submit">{{ 'ADMIN_USERS.SEARCH' | translate }}</button>
     <span class="count" *ngIf="!isLoading">{{ 'ADMIN_USERS.COUNT' | translate: { count: totalElements } }}</span>
   </form>
@@ -66,7 +66,7 @@
               <label class="reason">
                 {{ 'ADMIN_USERS.REASON_LABEL' | translate }}
                 <textarea rows="2" maxlength="500" [(ngModel)]="suspensionReason"
-                          [placeholder]="'ADMIN_USERS.REASON_PLACEHOLDER' | translate"></textarea>
+                          [placeholder]="'ADMIN_USERS.REASON_PLACEHOLDER' | translate" [attr.aria-label]="'ADMIN_USERS.REASON_PLACEHOLDER' | translate"></textarea>
               </label>
               <p class="hint">{{ 'ADMIN_USERS.SUSPEND_HINT' | translate }}</p>
               <div class="actions">

@@ -45,22 +45,22 @@
           <form (ngSubmit)="send()" *ngIf="!sent">
             <div class="form-group">
               <input type="text" name="name" maxlength="100" required [(ngModel)]="form.name"
-                     [placeholder]="'CONTACT.NAME_PLACEHOLDER' | translate" class="form-control">
+                     [placeholder]="'CONTACT.NAME_PLACEHOLDER' | translate" class="form-control" [attr.aria-label]="'CONTACT.NAME_PLACEHOLDER' | translate">
             </div>
 
             <div class="form-group">
               <input type="email" name="email" maxlength="254" required [(ngModel)]="form.email"
-                     [placeholder]="'CONTACT.EMAIL_PLACEHOLDER' | translate" class="form-control">
+                     [placeholder]="'CONTACT.EMAIL_PLACEHOLDER' | translate" class="form-control" [attr.aria-label]="'CONTACT.EMAIL_PLACEHOLDER' | translate">
             </div>
 
             <div class="form-group">
               <input type="text" name="subject" maxlength="150" required [(ngModel)]="form.subject"
-                     [placeholder]="'CONTACT.SUBJECT_PLACEHOLDER' | translate" class="form-control">
+                     [placeholder]="'CONTACT.SUBJECT_PLACEHOLDER' | translate" class="form-control" [attr.aria-label]="'CONTACT.SUBJECT_PLACEHOLDER' | translate">
             </div>
 
             <div class="form-group">
               <textarea name="message" rows="6" maxlength="5000" required [(ngModel)]="form.message"
-                        [placeholder]="'CONTACT.MESSAGE_PLACEHOLDER' | translate" class="form-control"></textarea>
+                        [placeholder]="'CONTACT.MESSAGE_PLACEHOLDER' | translate" class="form-control" [attr.aria-label]="'CONTACT.MESSAGE_PLACEHOLDER' | translate"></textarea>
             </div>
 
             <!-- Honeypot for bots: hidden from people and screen readers. -->

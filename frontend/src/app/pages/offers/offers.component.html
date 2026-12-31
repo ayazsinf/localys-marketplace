@@ -40,7 +40,7 @@
         </div>
 
         <form class="counter-form" *ngIf="counterOpenId === offer.id" (ngSubmit)="sendCounter(offer)">
-          <input type="number" min="0.01" step="0.01" [name]="'counter-' + offer.id" [(ngModel)]="counterAmounts[offer.id]" />
+          <input type="number" min="0.01" step="0.01" [name]="'counter-' + offer.id" [(ngModel)]="counterAmounts[offer.id]" [attr.aria-label]="'OFFERS.SEND_COUNTER' | translate" />
           <button type="submit" class="primary" [disabled]="processingId === offer.id">{{ 'OFFERS.SEND_COUNTER' | translate }}</button>
           <button type="button" class="ghost" (click)="counterOpenId = null">{{ 'REPORT.CANCEL' | translate }}</button>
         </form>

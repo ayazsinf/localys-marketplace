@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { resolveImageUrl } from '../../shared/image-url';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { BoostOffer, Listing, ListingRemovalReason, ListingService } from '../../service/listing.service';
 
 interface RemovalOption {
@@ -40,7 +41,8 @@ export class ListingsComponent implements OnInit {
     private listingService: ListingService,
     private route: ActivatedRoute,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private translate: TranslateService
   ) {}
 
   ngOnInit(): void {
@@ -103,6 +105,11 @@ export class ListingsComponent implements OnInit {
 
   boost(listing: Listing): void {
     if (this.boostingId) {
+      return;
+    }
+    // A digital service that starts at once loses the 14-day withdrawal right only with the
+    // buyer's express request and acknowledgement, once fully performed (Code de la consommation, L221-28 1°).
+    if (!window.confirm(this.translate.instant('BOOST.WITHDRAWAL_WAIVER', { days: this.boostOffer?.days }))) {
       return;
     }
     this.boostingId = listing.id;

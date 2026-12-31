@@ -34,7 +34,18 @@
             required />
         </label>
 
-        <div class="auth-error" *ngIf="error">{{ error | translate }}</div>
+        <!-- Links open in a new tab so the half-filled form is not lost. -->
+      <label class="consent" *ngIf="isRegisterMode">
+        <input type="checkbox" name="acceptTerms" [(ngModel)]="acceptTerms" required>
+        <span>
+          {{ 'AUTH.CONSENT_PREFIX' | translate }}
+          <a href="/legal/terms" target="_blank" rel="noopener">{{ 'AUTH.CONSENT_TERMS' | translate }}</a>
+          {{ 'AUTH.CONSENT_MIDDLE' | translate }}
+          <a href="/legal/privacy" target="_blank" rel="noopener">{{ 'AUTH.CONSENT_PRIVACY' | translate }}</a>{{ 'AUTH.CONSENT_SUFFIX' | translate }}
+        </span>
+      </label>
+
+      <div class="auth-error" *ngIf="error">{{ error | translate }}</div>
 
         <button type="submit" class="submit" [disabled]="isSubmitting">
           {{ (isSubmitting ? 'AUTH.SENDING' : 'AUTH.FORGOT_SUBMIT') | translate }}
@@ -97,7 +108,7 @@
 
       <div class="auth-error" *ngIf="error">{{ error | translate }}</div>
 
-      <button type="submit" class="submit" [disabled]="isSubmitting || (isRegisterMode && !isPasswordValid)">
+      <button type="submit" class="submit" [disabled]="isSubmitting || (isRegisterMode && (!isPasswordValid || !acceptTerms))">
         {{
           isSubmitting
             ? ((isRegisterMode ? 'AUTH.REGISTERING' : 'COMMON.LOADING') | translate)

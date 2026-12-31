@@ -11,6 +11,7 @@ import { CookieNoticeService } from '../../service/cookie-notice.service';
         <a routerLink="/contact">{{ 'FOOTER.CONTACT' | translate }}</a>
         <a routerLink="/legal/terms">{{ 'LEGAL.TERMS_TITLE' | translate }}</a>
         <a routerLink="/legal/privacy">{{ 'LEGAL.PRIVACY_TITLE' | translate }}</a>
+        <a routerLink="/legal/cookies">{{ 'LEGAL.COOKIES_TITLE' | translate }}</a>
         <a routerLink="/legal/legal-notice">{{ 'LEGAL.NOTICE_TITLE' | translate }}</a>
         <button type="button" (click)="cookieNotice.reopen()">{{ 'FOOTER.COOKIES' | translate }}</button>
       </nav>

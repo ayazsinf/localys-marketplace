@@ -53,7 +53,7 @@
         </dl>
         <ng-container *ngIf="dispute.status === 'OPEN' || dispute.status === 'CONTESTED'">
           <textarea class="note" rows="2" maxlength="1000" [(ngModel)]="notes[dispute.id]"
-                    [placeholder]="'ADMIN_DISPUTES.NOTE_PLACEHOLDER' | translate"></textarea>
+                    [placeholder]="'ADMIN_DISPUTES.NOTE_PLACEHOLDER' | translate" [attr.aria-label]="'ADMIN_DISPUTES.NOTE_PLACEHOLDER' | translate"></textarea>
           <div class="actions">
             <button class="delete" type="button" [disabled]="processingId === dispute.id" (click)="resolve(dispute, 'REFUND')">
               {{ 'ADMIN_DISPUTES.REFUND' | translate }}

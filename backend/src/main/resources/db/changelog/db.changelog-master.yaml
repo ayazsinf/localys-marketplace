@@ -574,3 +574,14 @@ databaseChangeLog:
             splitStatements: true
             stripComments: false
             endDelimiter: ;
+
+  - changeSet:
+      id: 051-legal-acceptances
+      author: claude
+      changes:
+        - sqlFile:
+            path: db/migration/V51__legal_acceptances.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+            endDelimiter: ;

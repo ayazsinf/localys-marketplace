@@ -46,7 +46,7 @@
         <textarea
           rows="3"
           [(ngModel)]="rejectionReasons[listing.id]"
-          [placeholder]="'ADMIN_LISTINGS.REASON_PLACEHOLDER' | translate">
+          [placeholder]="'ADMIN_LISTINGS.REASON_PLACEHOLDER' | translate" [attr.aria-label]="'ADMIN_LISTINGS.REASON_PLACEHOLDER' | translate">
         </textarea>
         <div class="actions">
           <button

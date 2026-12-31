@@ -51,7 +51,7 @@
                     autocomplete="off"
                     [placeholder]="'FILTERS.LOCATION_PLACEHOLDER' | translate"
                     [ngModel]="locationQuery"
-                    (ngModelChange)="onLocationInput($event)">
+                    (ngModelChange)="onLocationInput($event)" [attr.aria-label]="'FILTERS.LOCATION_PLACEHOLDER' | translate">
             <ul class="location-results" *ngIf="locationResults.length">
                 <li *ngFor="let result of locationResults">
                     <button type="button" (click)="selectLocation(result)">{{ result.label }}</button>
@@ -85,7 +85,8 @@
                             min="0"
                             [max]="selectedMaxPrice"
                             [ngModel]="selectedMinPrice"
-                            (ngModelChange)="onMinPriceChange($event)">
+                            (ngModelChange)="onMinPriceChange($event)"
+                        [attr.aria-label]="'FILTERS.PRICE_MIN' | translate">
                 </label>
                 <label>
                     <span>{{ 'FILTERS.PRICE_MAX' | translate }}</span>
@@ -94,7 +95,8 @@
                             [min]="selectedMinPrice"
                             [max]="maxPrice"
                             [ngModel]="selectedMaxPrice"
-                            (ngModelChange)="onMaxPriceChange($event)">
+                            (ngModelChange)="onMaxPriceChange($event)"
+                        [attr.aria-label]="'FILTERS.PRICE_MAX' | translate">
                 </label>
             </div>
             <div class="range-control">
